@@ -100,9 +100,14 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
     if (!sessionState?.ideas) return;
     const commentsMap: Record<string, CommentItem[]> = {};
     for (const idea of sessionState.ideas) {
-      // Comments may come from the API if included in the Idea type
-      // For now, initialize empty — they will be populated on demand
-      if (!commentsMap[idea.id]) {
+      if (idea.comments && idea.comments.length > 0) {
+        commentsMap[idea.id] = idea.comments.map((c) => ({
+          id: c.id,
+          text: c.text,
+          createdAt: c.createdAt,
+          authorName: c.user?.email ?? 'Аноним',
+        }));
+      } else {
         commentsMap[idea.id] = [];
       }
     }
@@ -552,7 +557,7 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
               );
             })}
             {members.length === 0 && (
-              <li className={styles.placeholder}>Нет участников</li>
+              <li key="empty-placeholder" className={styles.placeholder}>Нет участников</li>
             )}
           </ul>
 

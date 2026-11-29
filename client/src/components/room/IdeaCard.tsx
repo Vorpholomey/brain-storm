@@ -58,7 +58,7 @@ export const IdeaCard = React.memo<IdeaCardProps>(function IdeaCard({
   const isPersonal = mode === 'PERSONAL';
   const isSelected = selectedIdeaId === idea.id;
 
-  const lineCount = idea.content.split('\n').filter(Boolean).length;
+  const lineCount = (idea.content ?? '').split('\n').filter(Boolean).length;
   const needsCollapse = lineCount > COLLAPSE_LINE_THRESHOLD;
 
   const handleToggleExpand = useCallback(() => {
@@ -102,7 +102,7 @@ export const IdeaCard = React.memo<IdeaCardProps>(function IdeaCard({
  needsCollapse && !expanded ? 'line-clamp-4' : ''
           }
         >
-          {idea.content}
+          {idea.content ?? ''}
         </p>
         {needsCollapse && (
           <button

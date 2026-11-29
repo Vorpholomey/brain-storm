@@ -76,7 +76,7 @@ export const LeadersPanel: React.FC<LeadersPanelProps> = React.memo(function Lea
     <Card title="Топ идей">
       <ul className="flex flex-col gap-2" role="list" aria-label="Топ идей по голосам">
         {topIdeas.map((idea, index) => (
-          <li key={idea.id}>
+          <li key={idea.id ?? `leader-${index}`}>
             <button
               type="button"
               onClick={() => handleIdeaClick(idea.id)}

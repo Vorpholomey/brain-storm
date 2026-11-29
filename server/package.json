@@ -16,6 +16,8 @@
   "dependencies": {
     "@fastify/cookie": "^11.0.1",
     "@fastify/cors": "^10.0.1",
+    "@fastify/swagger": "^9.9.5",
+    "@fastify/swagger-ui": "^6.1.5",
     "@fastify/websocket": "^11.3.7",
     "@prisma/client": "^6.5.0",
     "bcryptjs": "^2.4.3",

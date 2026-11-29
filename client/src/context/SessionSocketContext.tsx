@@ -75,13 +75,20 @@ const SessionSocketContext = createContext<SessionSocketValue | null>(null);
 
 function wsUrl(): string {
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${protocol}//${window.location.host}/ws`;
+  const token = document.cookie
+    .split('; ')
+    .find((row) => row.startsWith('access_token='))
+    ?.split('=')[1];
+  const tokenParam = token ? `?token=${encodeURIComponent(token)}` : '';
+  return `${protocol}//${window.location.host}/ws${tokenParam}`;
 }
 
 function exponentialBackoff(attempt: number, maxMs = 30_000): number {
   const base = 1_000;
   return Math.min(base * Math.pow(2, attempt), maxMs);
 }
+
+const MAX_RECONNECT_ATTEMPTS = 10;
 
 // ---------------------------------------------------------------------------
 // Provider
@@ -228,7 +235,7 @@ export const SessionSocketProvider: React.FC<SessionSocketProviderProps> = ({
         }
       }
     },
-    [],
+    [emit],
   );
 
   // -----------------------------------------------------------------------
@@ -238,31 +245,13 @@ export const SessionSocketProvider: React.FC<SessionSocketProviderProps> = ({
   const connect = useCallback(
     async (targetSessionId: string) => {
       cleanup();
-      reconnectAttemptRef.current = 0;
 
       try {
         const ws = new WebSocket(wsUrl());
         socketRef.current = ws;
         setSocket(ws);
 
-        await new Promise<void>((resolve, reject) => {
-          const timeout = setTimeout(() => reject(new Error('WS timeout')), 5_000);
-
-          ws.onopen = () => {
-            clearTimeout(timeout);
-            resolve();
-          };
-
-          ws.onerror = (e) => {
-            clearTimeout(timeout);
-            reject(e);
-          };
-        });
-
-        setIsConnected(true);
-        reconnectAttemptRef.current = 0;
-
-        // Настройка обработчиков
+        // Настройка обработчиков ДО ожидания подключения
         ws.onmessage = (event) => {
           try {
             const msg = JSON.parse(event.data as string);
@@ -280,6 +269,33 @@ export const SessionSocketProvider: React.FC<SessionSocketProviderProps> = ({
           }
         };
 
+        ws.onerror = () => {
+          setIsConnected(false);
+        };
+
+        // Ожидание открытия соединения с таймаутом
+        await new Promise<void>((resolve, reject) => {
+          const timeout = setTimeout(() => reject(new Error('WS timeout')), 5_000);
+
+          ws.onopen = () => {
+            clearTimeout(timeout);
+            resolve();
+          };
+
+          // Временный обработчик для отклонения Promise при ошибке
+          // Не перезаписывает ws.onerror — используем одноразовый подход
+          const onErrorOnce = () => {
+            clearTimeout(timeout);
+            reject(new Error('WS connection error'));
+            ws.onerror = onErrorOnce; // убираем после первого вызова
+          };
+          ws.onerror = onErrorOnce;
+        });
+
+        setIsConnected(true);
+        reconnectAttemptRef.current = 0;
+
+        // Восстанавливаем постоянный обработчик onerror после Promise
         ws.onerror = () => {
           setIsConnected(false);
         };
@@ -303,6 +319,13 @@ export const SessionSocketProvider: React.FC<SessionSocketProviderProps> = ({
   const scheduleReconnect = useCallback(
     (targetSessionId: string) => {
       const attempt = reconnectAttemptRef.current;
+
+      // Ограничиваем количество попыток реконнекта
+      if (attempt >= MAX_RECONNECT_ATTEMPTS) {
+        console.error('Max reconnect attempts reached, stopping reconnection');
+        return;
+      }
+
       const delay = exponentialBackoff(attempt);
       reconnectAttemptRef.current = attempt + 1;
 

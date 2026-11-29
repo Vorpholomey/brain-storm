@@ -50,6 +50,58 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
       sessionPrefix,
       {
         preHandler: validate(createSessionSchema, 'body'),
+        schema: {
+          tags: ['Sessions'],
+          summary: 'Создание сессии',
+          description: 'Создаёт новую сессию мозгового штурма с указанными параметрами. Организатором становится текущий пользователь.',
+          security: [{ bearerAuth: [] }],
+          body: {
+            type: 'object',
+            properties: {
+              topic: { type: 'string', minLength: 1, maxLength: 200, description: 'Тема сессии' },
+              mode: { type: 'string', enum: ['QUICK', 'TEAM', 'ASYNC', 'PERSONAL'], description: 'Режим сессии' },
+              config: {
+                type: 'object',
+                properties: {
+                  voteLimit: { type: 'integer', minimum: 1, maximum: 10, description: 'Лимит голосов на пользователя' },
+                  finalistsCount: { type: 'integer', minimum: 1, maximum: 10, description: 'Количество финалистов' },
+                  discussionDurationMin: { type: 'integer', minimum: 1, description: 'Длительность обсуждения (мин)' },
+                  votingDurationMin: { type: 'integer', minimum: 1, description: 'Длительность голосования (мин)' },
+                  refinementDurationMin: { type: 'integer', minimum: 1, description: 'Длительность доработки (мин)' },
+                },
+                required: ['voteLimit', 'finalistsCount', 'discussionDurationMin', 'votingDurationMin', 'refinementDurationMin'],
+              },
+            },
+            required: ['topic', 'mode', 'config'],
+          },
+          response: {
+            201: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                organizerId: { type: 'string' },
+                topic: { type: 'string' },
+                mode: { type: 'string' },
+                config: { type: 'object' },
+                currentStage: { type: 'string' },
+                stageDeadline: { type: 'string', format: 'date-time', nullable: true },
+                status: { type: 'string' },
+                createdAt: { type: 'string', format: 'date-time' },
+              },
+              description: 'Сессия успешно создана.',
+            },
+            401: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Не аутентифицирован.'
+            },
+            422: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' }, errors: { type: 'array', items: { type: 'object' } } },
+              description: 'Ошибка валидации.'
+            },
+          },
+        },
       },
       async (request, _reply) => {
         const userId = request.user!.userId;
@@ -78,7 +130,40 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
     );
 
     // GET /sessions — Список сессий пользователя
-    router.get(sessionPrefix, async (request) => {
+    router.get(sessionPrefix, {
+      schema: {
+        tags: ['Sessions'],
+        summary: 'Список сессий пользователя',
+        description: 'Возвращает все сессии, к которым принадлежит текущий пользователь.',
+        security: [{ bearerAuth: [] }],
+        response: {
+          200: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                organizerId: { type: 'string' },
+                topic: { type: 'string' },
+                mode: { type: 'string' },
+                config: { type: 'object' },
+                currentStage: { type: 'string' },
+                stageDeadline: { type: 'string', format: 'date-time', nullable: true },
+                status: { type: 'string' },
+                createdAt: { type: 'string', format: 'date-time' },
+                updatedAt: { type: 'string', format: 'date-time' },
+              },
+            },
+            description: 'Массив сессий пользователя.',
+          },
+          401: {
+            type: 'object',
+            properties: { code: { type: 'string' }, message: { type: 'string' } },
+            description: 'Не аутентифицирован.'
+          },
+        },
+      },
+    }, async (request) => {
       const userId = request.user!.userId;
 
       const sessions = await getSessionsForUser(userId);
@@ -91,6 +176,56 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
       `${sessionPrefix}/:id`,
       {
         preHandler: validate(sessionIdSchema, 'params'),
+        schema: {
+          tags: ['Sessions'],
+          summary: 'Детали сессии',
+          description: 'Возвращает полную информацию о сессии: настройки, идеи, участников. Пользователь должен быть участником сессии.',
+          security: [{ bearerAuth: [] }],
+          params: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', description: 'ID сессии' },
+            },
+            required: ['id'],
+          },
+          response: {
+            200: {
+              type: 'object',
+              properties: {
+                session: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'string' },
+                    organizerId: { type: 'string' },
+                    topic: { type: 'string' },
+                    mode: { type: 'string' },
+                    config: { type: 'object' },
+                    currentStage: { type: 'string' },
+                    stageDeadline: { type: 'string', format: 'date-time', nullable: true },
+                    status: { type: 'string' },
+                    createdAt: { type: 'string', format: 'date-time' },
+                    updatedAt: { type: 'string', format: 'date-time' },
+                  },
+                },
+                memberRole: { type: 'string' },
+                joinedAt: { type: 'string', format: 'date-time' },
+                ideas: { type: 'array', items: { type: 'object' } },
+                members: { type: 'array', items: { type: 'object' } },
+              },
+              description: 'Полные данные сессии с идеями и участниками.',
+            },
+            401: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Не аутентифицирован.'
+            },
+            404: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Сессия не найдена или пользователь не является участником.'
+            },
+          },
+        },
       },
       async (request) => {
         const userId = request.user!.userId;
@@ -154,6 +289,44 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
       `${sessionPrefix}/:id/state`,
       {
         preHandler: validate(sessionIdSchema, 'params'),
+        schema: {
+          tags: ['Sessions'],
+          summary: 'Состояние сессии',
+          description: 'Возвращает лёгкое состояние сессии (этап, дедлайн, идеи, участники). Совместимо с WebSocket-пейлоадом.',
+          security: [{ bearerAuth: [] }],
+          params: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', description: 'ID сессии' },
+            },
+            required: ['id'],
+          },
+          response: {
+            200: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                currentStage: { type: 'string' },
+                stageDeadline: { type: 'string', format: 'date-time', nullable: true },
+                status: { type: 'string' },
+                ideas: { type: 'array', items: { type: 'object' } },
+                members: { type: 'array', items: { type: 'object' } },
+                onlineUsers: { type: 'array', items: { type: 'string' } },
+              },
+              description: 'Текущее состояние сессии.'
+            },
+            401: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Не аутентифицирован.'
+            },
+            404: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Сессия не найдена или пользователь не является участником.'
+            },
+          },
+        },
       },
       async (request) => {
         const userId = request.user!.userId;
@@ -194,6 +367,13 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
               user: v.user ? { id: v.user.id, email: v.user.email } : undefined,
               createdAt: v.createdAt.toISOString(),
             })),
+            comments: idea.comments.map((c: any) => ({
+              id: c.id,
+              text: c.text,
+              userId: c.userId,
+              user: c.user ? { id: c.user.id, email: c.user.email } : undefined,
+              createdAt: c.createdAt.toISOString(),
+            })),
           })),
           members: result.members.map((m: any) => ({
             id: m.id,
@@ -213,6 +393,42 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
       `${sessionPrefix}/:id/join`,
       {
         preHandler: validate(sessionIdSchema, 'params'),
+        schema: {
+          tags: ['Sessions'],
+          summary: 'Присоединиться к сессии',
+          description: 'Добавляет текущего пользователя в участники сессии.',
+          security: [{ bearerAuth: [] }],
+          params: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', description: 'ID сессии' },
+            },
+            required: ['id'],
+          },
+          response: {
+            201: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                sessionId: { type: 'string' },
+                userId: { type: 'string' },
+                role: { type: 'string' },
+                joinedAt: { type: 'string', format: 'date-time' },
+              },
+              description: 'Пользователь успешно присоединился к сессии.'
+            },
+            401: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Не аутентифицирован.'
+            },
+            404: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Сессия не найдена.'
+            },
+          },
+        },
       },
       async (request) => {
         const userId = request.user!.userId;
@@ -235,6 +451,46 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
       `${sessionPrefix}/:id/start`,
       {
         preHandler: validate(sessionIdSchema, 'params'),
+        schema: {
+          tags: ['Sessions'],
+          summary: 'Запустить сессию',
+          description: 'Запускает сессию мозгового штурма. Доступно только организатору. Переводит сессию в этап DISCUSSION.',
+          security: [{ bearerAuth: [] }],
+          params: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', description: 'ID сессии' },
+            },
+            required: ['id'],
+          },
+          response: {
+            200: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                currentStage: { type: 'string' },
+                stageDeadline: { type: 'string', format: 'date-time', nullable: true },
+                updatedAt: { type: 'string', format: 'date-time' },
+              },
+              description: 'Сессия успешно запущена.'
+            },
+            401: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Не аутентифицирован.'
+            },
+            403: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Только организатор может запустить сессию.'
+            },
+            404: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Сессия не найдена.'
+            },
+          },
+        },
       },
       async (request) => {
         const userId = request.user!.userId;
@@ -259,6 +515,54 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
           validate(sessionIdSchema, 'params'),
           validate(advanceStageBodySchema, 'body'),
         ],
+        schema: {
+          tags: ['Sessions'],
+          summary: 'Перейти к следующему этапу',
+          description: 'Переводит сессию к следующему этапу (или к указанному targetStage). Доступно только организатору.',
+          security: [{ bearerAuth: [] }],
+          params: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', description: 'ID сессии' },
+            },
+            required: ['id'],
+          },
+          body: {
+            type: 'object',
+            properties: {
+              targetStage: {
+                type: 'string',
+                enum: ['DISCUSSION', 'VOTING_ROUND_1', 'REFINEMENT', 'FINAL_VOTE', 'COMPLETED'],
+                description: 'Целевой этап (опционально, по умолчанию следующий)'
+              },
+            },
+          },
+          response: {
+            200: {
+              type: 'object',
+              properties: {
+                currentStage: { type: 'string' },
+                stageDeadline: { type: 'string', format: 'date-time', nullable: true },
+              },
+              description: 'Этап успешно изменён.'
+            },
+            401: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Не аутентифицирован.'
+            },
+            403: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Только организатор может менять этапы.'
+            },
+            404: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Сессия не найдена.'
+            },
+          },
+        },
       },
       async (request) => {
         const userId = request.user!.userId;

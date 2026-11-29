@@ -115,7 +115,7 @@ export const IdeaFeed: React.FC<IdeaFeedProps> = React.memo(function IdeaFeed({
       {/* ——— Ideas grid ——— */}
       {displayedIdeas.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4" role="tabpanel">
-          {displayedIdeas.map((idea) => {
+          {displayedIdeas.map((idea, index) => {
             const voteData = ideaVotes[idea.id];
             const voteCount = voteData?.count ?? 0;
             const votingUserIds = voteData?.userIds ?? [];
@@ -124,7 +124,7 @@ export const IdeaFeed: React.FC<IdeaFeedProps> = React.memo(function IdeaFeed({
 
             return (
               <IdeaCard
-                key={idea.id}
+                key={idea.id ?? `idea-${index}`}
                 idea={idea}
                 currentStage={currentStage}
                 remainingVotes={remainingVotes}

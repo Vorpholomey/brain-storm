@@ -1,4 +1,5 @@
 import type { Idea, Comment } from '@/types';
+import { apiFetch } from '@/api/auth';
 
 const BASE_URL = '/api';
 
@@ -26,10 +27,9 @@ export async function updateIdea(
   ideaId: string,
   data: { title?: string; content?: string },
 ): Promise<Idea> {
-  const response = await fetch(`${BASE_URL}/ideas/${ideaId}`, {
+  const response = await apiFetch(`${BASE_URL}/ideas/${ideaId}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
     body: JSON.stringify(data),
   });
   return handleResponse<Idea>(response);
@@ -40,11 +40,8 @@ export async function updateIdea(
  * GET /api/ideas?sessionId=...
  */
 export async function getSessionIdeas(sessionId: string): Promise<Idea[]> {
-  const response = await fetch(
+  const response = await apiFetch(
     `${BASE_URL}/ideas?sessionId=${encodeURIComponent(sessionId)}`,
-    {
-      credentials: 'include',
-    },
   );
   return handleResponse<Idea[]>(response);
 }
@@ -57,10 +54,9 @@ export async function addCommentToIdea(
   ideaId: string,
   text: string,
 ): Promise<Comment> {
-  const response = await fetch(`${BASE_URL}/ideas/${ideaId}/comments`, {
+  const response = await apiFetch(`${BASE_URL}/ideas/${ideaId}/comments`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
     body: JSON.stringify({ text }),
   });
   return handleResponse<Comment>(response);
@@ -71,9 +67,8 @@ export async function addCommentToIdea(
  * POST /api/ideas/:id/select
  */
 export async function selectIdea(ideaId: string): Promise<Idea> {
-  const response = await fetch(`${BASE_URL}/ideas/${ideaId}/select`, {
+  const response = await apiFetch(`${BASE_URL}/ideas/${ideaId}/select`, {
     method: 'POST',
-    credentials: 'include',
   });
   return handleResponse<Idea>(response);
 }
@@ -87,10 +82,9 @@ export async function structureFromChat(
   sessionId: string,
   messages: string,
 ): Promise<Array<{ title: string; description: string }>> {
-  const response = await fetch(`${BASE_URL}/ideas/from-chat`, {
+  const response = await apiFetch(`${BASE_URL}/ideas/from-chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
     body: JSON.stringify({ sessionId, chatText: messages }),
   });
   const result = await handleResponse<{ title: string; content: string }>(response);

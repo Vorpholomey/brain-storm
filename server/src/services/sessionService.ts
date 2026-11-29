@@ -108,6 +108,7 @@ export async function getSessionWithMembership(
             include: {
               author: { select: { id: true, email: true } },
               votes: { include: { user: { select: { id: true, email: true } } } },
+              comments: { include: { user: { select: { id: true, email: true } } } },
             },
           },
           members: {

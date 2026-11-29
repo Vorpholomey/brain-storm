@@ -15,7 +15,10 @@
 				"browser_fill_form",
 				"browser_click",
 				"browser_snapshot",
-				"browser_network_requests"
+				"browser_network_requests",
+				"browser_type",
+				"browser_press_key",
+				"browser_evaluate"
 			]
 		},
 		"context7": {

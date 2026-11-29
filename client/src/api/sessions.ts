@@ -5,6 +5,7 @@ import type {
   CreateSessionResponse,
   SessionDetailsResponse,
 } from '@/types';
+import { apiFetch } from '@/api/auth';
 
 const BASE_URL = '/api';
 
@@ -33,19 +34,16 @@ export interface CreateSessionPayload {
 }
 
 export async function getSessionList(): Promise<SessionListItem[]> {
-  const response = await fetch(`${BASE_URL}/sessions`, {
-    credentials: 'include',
-  });
+  const response = await apiFetch(`${BASE_URL}/sessions`);
   return handleResponse<SessionListItem[]>(response);
 }
 
 export async function createSession(
   payload: CreateSessionPayload,
 ): Promise<CreateSessionResponse> {
-  const response = await fetch(`${BASE_URL}/sessions`, {
+  const response = await apiFetch(`${BASE_URL}/sessions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
     body: JSON.stringify(payload),
   });
   return handleResponse<CreateSessionResponse>(response);
@@ -58,9 +56,7 @@ export async function createSession(
 export async function getSessionDetails(
   id: string,
 ): Promise<SessionDetailsResponse> {
-  const response = await fetch(`${BASE_URL}/sessions/${id}`, {
-    credentials: 'include',
-  });
+  const response = await apiFetch(`${BASE_URL}/sessions/${id}`);
   return handleResponse<SessionDetailsResponse>(response);
 }
 

@@ -24,6 +24,7 @@ const overflowBadge =
   'inline-flex items-center justify-center rounded-md bg-neutral-400 text-white text-xs font-medium w-8 h-8 -ml-2 first:ml-0';
 
 function getColorIndex(userId: string): number {
+  if (!userId) return 5; // fallback to 'bg-neutral-600'
   let hash = 0;
   for (let i = 0; i < userId.length; i++) {
     hash = (hash * 31 + userId.charCodeAt(i)) | 0;
@@ -32,6 +33,7 @@ function getColorIndex(userId: string): number {
 }
 
 function getInitials(name: string): string {
+  if (!name) return '?';
   const parts = name.trim().split(/\s+/);
   if (parts.length >= 2) {
     return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();

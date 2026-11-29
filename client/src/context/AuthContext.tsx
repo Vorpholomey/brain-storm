@@ -24,6 +24,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Вызов logout при истощении токенов (когда рефреш тоже не прошёл)
+  const handleTokenExpired = useCallback(() => {
+    setUser(null);
+    // Очищаем cookies на сервере
+    authApi.logout().catch(() => { /* игнорируем ошибки при принудительном выходе */ });
+  }, []);
+
+  // Регистрируем/демонтируем callback для apiFetch
+  useEffect(() => {
+    authApi.setOnTokenExpired(handleTokenExpired);
+    return () => {
+      authApi.clearOnTokenExpired();
+    };
+  }, [handleTokenExpired]);
+
   // Восстановление сессии при монтировании
   useEffect(() => {
     authApi

@@ -2,8 +2,9 @@ import { FastifyInstance } from 'fastify';
 import fastifyWebSocket from '@fastify/websocket';
 import { verifyAccessToken } from '@/lib/jwt';
 import { createLogger } from '@/lib/logger';
-import { SessionSocket, handleJoinSession, handleLeaveSession, handleCreateIdea, handleVote } from './handlers';
-import { leaveRoom } from './rooms';
+import { SessionSocket, handleJoinSession, handleLeaveSession, handleCreateIdea, handleVote, sendError } from './handlers';
+import { leaveRoom, broadcastToRoom } from './rooms';
+import { advanceStage } from '@/services/stageMachine';
 
 const logger = createLogger({ module: 'ws:socket' });
 
@@ -16,7 +17,7 @@ function generateSocketId(): string {
 export async function registerWebSocket(fastify: FastifyInstance) {
   await fastify.register(fastifyWebSocket);
 
-  fastify.get('/ws', { websocket: true }, (socket, request) => {
+  fastify.get('/ws', { websocket: true, schema: { hide: true } }, (socket, request) => {
     const ws = socket as SessionSocket;
     const url = request.raw.url;
 
@@ -73,7 +74,31 @@ export async function registerWebSocket(fastify: FastifyInstance) {
             await handleCreateIdea(ws, message.payload ?? {});
             break;
           case 'vote':
+          case 'cast_vote':
             await handleVote(ws, message.payload ?? {});
+            break;
+          case 'stage_changed':
+            if (!ws.userId || !ws.currentSession) {
+              sendError(ws, 'Must be in a session', 'FORBIDDEN');
+            } else {
+              const targetStage = (message.payload as Record<string, unknown>)?.currentStage as string;
+              try {
+                const result = await advanceStage(ws.currentSession, ws.userId, targetStage);
+                broadcastToRoom(ws.currentSession, {
+                  type: 'stage_changed',
+                  payload: {
+                    currentStage: result.currentStage,
+                    stageDeadline: result.stageDeadline?.toISOString() ?? null,
+                  },
+                });
+              } catch (err: any) {
+                sendError(
+                  ws,
+                  err?.message ?? 'Failed to change stage',
+                  err?.code ?? 'STAGE_ERROR'
+                );
+              }
+            }
             break;
           default:
             ws.send(

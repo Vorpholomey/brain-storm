@@ -12,6 +12,7 @@ import {
   getIdeasForSession,
   getIdeaWithComments,
 } from '@/services/ideaService';
+import { broadcastToRoom } from '@/ws/rooms';
 
 const logger = createLogger({ module: 'ideas' });
 
@@ -31,7 +32,7 @@ const updateIdeaSchema = z
     content: z.string().min(1).max(5000).optional(),
   })
   .refine((data) => data.title !== undefined || data.content !== undefined, {
-    message: 'At least one field (title or content) must be provided',
+    message: 'At least one field (title or content) must be provided'
   });
 
 const commentSchema = z.object({
@@ -63,6 +64,54 @@ export async function registerIdeaRoutes(fastify: FastifyInstance) {
       prefix,
       {
         preHandler: validate(createIdeaSchema, 'body'),
+        schema: {
+          tags: ['Ideas'],
+          summary: 'Создание идеи',
+          description: 'Создаёт новую идею в сессии. Доступно только на этапе DISCUSSION.',
+          security: [{ bearerAuth: [] }],
+          body: {
+            type: 'object',
+            properties: {
+              title: { type: 'string', minLength: 1, maxLength: 200, description: 'Заголовок идеи' },
+              content: { type: 'string', minLength: 1, maxLength: 5000, description: 'Содержание идеи' },
+              sessionId: { type: 'string', description: 'ID сессии' },
+            },
+            required: ['title', 'content', 'sessionId'],
+          },
+          response: {
+            201: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                title: { type: 'string' },
+                content: { type: 'string' },
+                authorId: { type: 'string' },
+                author: { type: 'object', nullable: true },
+                sessionId: { type: 'string' },
+                status: { type: 'string' },
+                selectedAt: { type: 'string', format: 'date-time', nullable: true },
+                createdAt: { type: 'string', format: 'date-time' },
+                updatedAt: { type: 'string', format: 'date-time' },
+              },
+              description: 'Идея успешно создана.'
+            },
+            401: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Не аутентифицирован.'
+            },
+            403: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Сессия не на этапе DISCUSSION или пользователь не участник.'
+            },
+            422: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' }, errors: { type: 'array', items: { type: 'object' } } },
+              description: 'Ошибка валидации.'
+            },
+          },
+        },
       },
       async (request, _reply) => {
         const userId = request.user!.userId;
@@ -73,6 +122,23 @@ export async function registerIdeaRoutes(fastify: FastifyInstance) {
         };
 
         const idea = await createIdea(sessionId, userId, title, content);
+
+        // Broadcast new idea to all connected WebSocket clients in the session
+        broadcastToRoom(sessionId, {
+          type: 'idea_created',
+          payload: {
+            idea: {
+              id: idea.id,
+              title: idea.title,
+              content: idea.content,
+              status: idea.status,
+              authorId: idea.authorId,
+              author: idea.author,
+              createdAt: idea.createdAt.toISOString(),
+              votes: [],
+            },
+          },
+        });
 
         logger.info({ ideaId: idea.id, userId }, 'Idea created via REST');
 
@@ -92,7 +158,54 @@ export async function registerIdeaRoutes(fastify: FastifyInstance) {
     );
 
     // GET /ideas?sessionId=... — Список идей сессии
-    router.get(`${prefix}`, async (request) => {
+    router.get(`${prefix}`, {
+      schema: {
+        tags: ['Ideas'],
+        summary: 'Список идей сессии',
+        description: 'Возвращает все идеи указанной сессии с голосами и комментариями.',
+        security: [{ bearerAuth: [] }],
+        querystring: {
+          type: 'object',
+          properties: {
+            sessionId: { type: 'string', description: 'ID сессии' },
+          },
+          required: ['sessionId'],
+        },
+        response: {
+          200: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                title: { type: 'string' },
+                content: { type: 'string' },
+                authorId: { type: 'string' },
+                author: { type: 'object', nullable: true },
+                sessionId: { type: 'string' },
+                status: { type: 'string' },
+                selectedAt: { type: 'string', format: 'date-time', nullable: true },
+                createdAt: { type: 'string', format: 'date-time' },
+                updatedAt: { type: 'string', format: 'date-time' },
+                votes: { type: 'array', items: { type: 'object' } },
+                comments: { type: 'array', items: { type: 'object' } },
+              },
+            },
+            description: 'Массив идей сессии.'
+          },
+          400: {
+            type: 'object',
+            properties: { code: { type: 'string' }, message: { type: 'string' } },
+            description: 'Параметр sessionId обязателен.'
+          },
+          401: {
+            type: 'object',
+            properties: { code: { type: 'string' }, message: { type: 'string' } },
+            description: 'Не аутентифицирован.'
+          },
+        },
+      },
+    }, async (request) => {
       const { sessionId } = request.query as { sessionId?: string };
 
       if (!sessionId) {
@@ -139,6 +252,48 @@ export async function registerIdeaRoutes(fastify: FastifyInstance) {
       `${prefix}/:id`,
       {
         preHandler: validate(ideaIdSchema, 'params'),
+        schema: {
+          tags: ['Ideas'],
+          summary: 'Детали идеи',
+          description: 'Возвращает информацию об идее с комментариями.',
+          security: [{ bearerAuth: [] }],
+          params: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', description: 'ID идеи' },
+            },
+            required: ['id'],
+          },
+          response: {
+            200: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                title: { type: 'string' },
+                content: { type: 'string' },
+                authorId: { type: 'string' },
+                author: { type: 'object', nullable: true },
+                sessionId: { type: 'string' },
+                status: { type: 'string' },
+                selectedAt: { type: 'string', format: 'date-time', nullable: true },
+                createdAt: { type: 'string', format: 'date-time' },
+                updatedAt: { type: 'string', format: 'date-time' },
+                comments: { type: 'array', items: { type: 'object' } },
+              },
+              description: 'Данные идеи с комментариями.'
+            },
+            401: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Не аутентифицирован.'
+            },
+            404: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Идея не найдена.'
+            },
+          },
+        },
       },
       async (request) => {
         const { id } = request.params as { id: string };
@@ -175,6 +330,65 @@ export async function registerIdeaRoutes(fastify: FastifyInstance) {
           validate(ideaIdSchema, 'params'),
           validate(updateIdeaSchema, 'body'),
         ],
+        schema: {
+          tags: ['Ideas'],
+          summary: 'Обновление идеи',
+          description: 'Обновляет заголовок и/или содержание идеи. Доступно только автору или организатору на этапе REFINEMENT.',
+          security: [{ bearerAuth: [] }],
+          params: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', description: 'ID идеи' },
+            },
+            required: ['id'],
+          },
+          body: {
+            type: 'object',
+            properties: {
+              title: { type: 'string', minLength: 1, maxLength: 200, description: 'Новый заголовок' },
+              content: { type: 'string', minLength: 1, maxLength: 5000, description: 'Новое содержание' },
+            },
+            description: 'Минимум одно поле (title или content) должно быть указано.'
+          },
+          response: {
+            200: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                title: { type: 'string' },
+                content: { type: 'string' },
+                authorId: { type: 'string' },
+                author: { type: 'object', nullable: true },
+                sessionId: { type: 'string' },
+                status: { type: 'string' },
+                selectedAt: { type: 'string', format: 'date-time', nullable: true },
+                createdAt: { type: 'string', format: 'date-time' },
+                updatedAt: { type: 'string', format: 'date-time' },
+              },
+              description: 'Идея успешно обновлена.'
+            },
+            401: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Не аутентифицирован.'
+            },
+            403: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Нет прав на редактирование или неверный этап сессии.'
+            },
+            404: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Идея не найдена.'
+            },
+            422: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' }, errors: { type: 'array', items: { type: 'object' } } },
+              description: 'Ошибка валидации.'
+            },
+          },
+        },
       },
       async (request) => {
         const userId = request.user!.userId;
@@ -208,6 +422,52 @@ export async function registerIdeaRoutes(fastify: FastifyInstance) {
       `${prefix}/:id/select`,
       {
         preHandler: validate(ideaIdSchema, 'params'),
+        schema: {
+          tags: ['Ideas'],
+          summary: 'Выбор идеи',
+          description: 'Выбирает идею как финалиста. Доступно только владельцу сессии в режиме PERSONAL.',
+          security: [{ bearerAuth: [] }],
+          params: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', description: 'ID идеи' },
+            },
+            required: ['id'],
+          },
+          response: {
+            200: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                title: { type: 'string' },
+                content: { type: 'string' },
+                authorId: { type: 'string' },
+                author: { type: 'object', nullable: true },
+                sessionId: { type: 'string' },
+                status: { type: 'string' },
+                selectedAt: { type: 'string', format: 'date-time', nullable: true },
+                createdAt: { type: 'string', format: 'date-time' },
+                updatedAt: { type: 'string', format: 'date-time' },
+              },
+              description: 'Идея успешно выбрана.'
+            },
+            401: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Не аутентифицирован.'
+            },
+            403: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Нет прав на выбор идеи.'
+            },
+            404: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Идея не найдена.'
+            },
+          },
+        },
       },
       async (request) => {
         const userId = request.user!.userId;
@@ -240,6 +500,55 @@ export async function registerIdeaRoutes(fastify: FastifyInstance) {
           validate(ideaIdSchema, 'params'),
           validate(commentSchema, 'body'),
         ],
+        schema: {
+          tags: ['Ideas'],
+          summary: 'Добавление комментария',
+          description: 'Добавляет комментарий к идее.',
+          security: [{ bearerAuth: [] }],
+          params: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', description: 'ID идеи' },
+            },
+            required: ['id'],
+          },
+          body: {
+            type: 'object',
+            properties: {
+              text: { type: 'string', minLength: 1, maxLength: 1000, description: 'Текст комментария' },
+            },
+            required: ['text'],
+          },
+          response: {
+            201: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                text: { type: 'string' },
+                userId: { type: 'string' },
+                user: { type: 'object' },
+                ideaId: { type: 'string' },
+                createdAt: { type: 'string', format: 'date-time' },
+              },
+              description: 'Комментарий успешно добавлен.'
+            },
+            401: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Не аутентифицирован.'
+            },
+            404: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Идея не найдена.'
+            },
+            422: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' }, errors: { type: 'array', items: { type: 'object' } } },
+              description: 'Ошибка валидации.'
+            },
+          },
+        },
       },
       async (request) => {
         const userId = request.user!.userId;
@@ -266,6 +575,45 @@ export async function registerIdeaRoutes(fastify: FastifyInstance) {
       `${prefix}/from-chat`,
       {
         preHandler: validate(structureFromChatSchema, 'body'),
+        schema: {
+          tags: ['Ideas'],
+          summary: 'Структурирование идеи из чата',
+          description: 'Отправляет текст чата в LLM для автоматического структурирования в заголовок и содержание идеи.',
+          security: [{ bearerAuth: [] }],
+          body: {
+            type: 'object',
+            properties: {
+              sessionId: { type: 'string', description: 'ID сессии' },
+              chatText: { type: 'string', minLength: 1, description: 'Текст чата для структурирования' },
+            },
+            required: ['sessionId', 'chatText'],
+          },
+          response: {
+            200: {
+              type: 'object',
+              properties: {
+                title: { type: 'string' },
+                content: { type: 'string' },
+              },
+              description: 'Структурированная идея (title и content).'
+            },
+            401: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Не аутентифицирован.'
+            },
+            422: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' }, errors: { type: 'array', items: { type: 'object' } } },
+              description: 'Ошибка валидации.'
+            },
+            500: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              description: 'Ошибка при вызове LLM.'
+            },
+          },
+        },
       },
       async (request) => {
         const { chatText } = request.body as { sessionId: string; chatText: string };

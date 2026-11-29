@@ -51,6 +51,7 @@ export interface Idea {
   status: IdeaStatus;
   createdAt: string;
   votes?: Vote[];
+  comments?: Comment[];
 }
 
 export interface Vote {
@@ -65,6 +66,7 @@ export interface Comment {
   id: string;
   ideaId: string;
   userId: string;
+  user?: User;
   text: string;
   createdAt: string;
 }

@@ -18,7 +18,7 @@ function send(socket: WebSocket, message: unknown) {
   }
 }
 
-function sendError(socket: WebSocket, message: string, code: string) {
+export function sendError(socket: WebSocket, message: string, code: string) {
   send(socket, {
     type: 'error',
     payload: { message, code },
@@ -33,6 +33,7 @@ async function loadSessionState(sessionId: string) {
         include: {
           author: { select: { id: true, email: true } },
           votes: { include: { user: { select: { id: true, email: true } } } },
+          comments: { include: { user: { select: { id: true, email: true } } } },
         },
       },
       members: {
@@ -55,6 +56,7 @@ async function loadSessionState(sessionId: string) {
     stageDeadline: session.stageDeadline?.toISOString() ?? null,
     status: session.status,
     createdAt: session.createdAt.toISOString(),
+    selectedIdeaId: session.selectedIdeaId,
     ideas: (session.ideas as any[]).map((idea) => ({
       id: idea.id,
       title: idea.title,
@@ -68,6 +70,13 @@ async function loadSessionState(sessionId: string) {
         userId: v.userId,
         user: v.user,
         createdAt: v.createdAt.toISOString(),
+      })),
+      comments: (idea.comments as any[]).map((c: any) => ({
+        id: c.id,
+        text: c.text,
+        userId: c.userId,
+        user: c.user,
+        createdAt: c.createdAt.toISOString(),
       })),
     })),
     members: (session.members as any[]).map((m) => ({
