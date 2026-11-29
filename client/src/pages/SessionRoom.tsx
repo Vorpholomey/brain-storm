@@ -337,6 +337,7 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
   const stage = currentStage ?? 'DISCUSSION';
   const mode = sessionState?.mode;
   const isPersonal = mode === 'PERSONAL';
+  const isAsync = mode === 'ASYNC';
   const selectedIdeaId = sessionState?.selectedIdeaId ?? null;
 
   // Leaders data (top ideas by votes) — после ideas
@@ -572,7 +573,7 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
             </div>
             <div className={styles.statusRow}>
               <span className={styles.statusLabel}>Время</span>
-              <span className={styles.statusValue}>{formatted}</span>
+              <span className={styles.statusValue}>{isAsync ? 'ASYNC' : formatted}</span>
             </div>
             <div className={styles.statusRow}>
               <span className={styles.statusLabel}>Онлайн</span>

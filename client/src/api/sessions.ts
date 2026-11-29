@@ -75,3 +75,18 @@ export async function duplicateSession(
     config: session.config,
   });
 }
+
+/**
+ * Присоединиться к сессии по ссылке (как приглашённый участник).
+ * POST /api/sessions/:id/join
+ * Идемпотентен: если пользователь уже участник, возвращает существующую запись.
+ */
+export async function joinSession(id: string): Promise<{
+  role: string;
+  joinedAt: string;
+}> {
+  const response = await apiFetch(`${BASE_URL}/sessions/${id}/join`, {
+    method: 'POST',
+  });
+  return handleResponse<{ role: string; joinedAt: string }>(response);
+}

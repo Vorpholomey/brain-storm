@@ -7,9 +7,15 @@ const logger = createLogger({ module: 'sessionService' });
 export interface SessionConfig {
   voteLimit: number;
   finalistsCount: number;
-  discussionDurationMin: number;
-  votingDurationMin: number;
-  refinementDurationMin: number;
+  discussionDurationMin?: number;
+  votingDurationMin?: number;
+  refinementDurationMin?: number;
+  perStageDeadlines?: {
+    discussion?: string;
+    voting?: string;
+    refinement?: string;
+    final?: string;
+  };
 }
 
 export type SessionMode = 'QUICK' | 'TEAM' | 'ASYNC' | 'PERSONAL';
@@ -23,13 +29,15 @@ function validateConfig(config: SessionConfig) {
   if (config.finalistsCount < 1 || config.finalistsCount > 10) {
     throw new AppError('finalistsCount must be between 1 and 10', 'VALIDATION_ERROR', 400);
   }
-  if (
-    config.discussionDurationMin <= 0 ||
-    config.votingDurationMin <= 0 ||
-    config.refinementDurationMin <= 0
-  ) {
+  // Для синхронных режимы длительности обязательны; для ASYNC могут быть опущены (используются perStageDeadlines)
+  const hasDurations =
+    (config.discussionDurationMin ?? 0) > 0 ||
+    (config.votingDurationMin ?? 0) > 0 ||
+    (config.refinementDurationMin ?? 0) > 0;
+  const hasDeadlines = config.perStageDeadlines && Object.keys(config.perStageDeadlines).length > 0;
+  if (!hasDurations && !hasDeadlines) {
     throw new AppError(
-      'All stage durations must be positive',
+      'Provide either stage durations or perStageDeadlines',
       'VALIDATION_ERROR',
       400
     );
@@ -48,12 +56,30 @@ export async function createSession(
 
   validateConfig(config);
 
+  // Вычисляем stageDeadline для первого этапа (DISCUSSION)
+  let stageDeadline: Date | null = null;
+
+  if (mode === 'ASYNC') {
+    // Для ASYNC: используем абсолютные дедлайны из perStageDeadlines
+    const deadlines = config.perStageDeadlines;
+    if (deadlines?.discussion) {
+      stageDeadline = new Date(deadlines.discussion);
+    }
+    // Если нет perStageDeadlines для discussion — оставляем null (бесконечный режим)
+  } else {
+    // Для синхронных режимов (QUICK, TEAM, PERSONAL): относительный дедлайн
+    const duration = config.discussionDurationMin || 30;
+    stageDeadline = new Date(Date.now() + duration * 60 * 1000);
+  }
+
   const session = await prisma.session.create({
     data: {
       organizerId,
       topic,
       mode,
       config: config as any,
+      stageDeadline,
+      currentStage: 'DISCUSSION',
     },
   });
 
@@ -185,7 +211,8 @@ export async function startSession(sessionId: string, userId: string) {
   const config = session.config as unknown as SessionConfig;
 
   // Вычисляем deadline для первого этапа (DISCUSSION)
-  const stageDeadline = new Date(Date.now() + config.discussionDurationMin * 60 * 1000);
+  const duration = config.discussionDurationMin || 30;
+  const stageDeadline = new Date(Date.now() + duration * 60 * 1000);
 
   const updated = await prisma.session.update({
     where: { id: sessionId },

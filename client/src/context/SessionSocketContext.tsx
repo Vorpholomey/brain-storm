@@ -16,6 +16,7 @@ import type {
   VoteRejectedPayload,
   VoteUpdatedPayload,
 } from '@/types';
+import { joinSession as joinSessionApi } from '@/api/sessions';
 
 // ---------------------------------------------------------------------------
 // Event emitter types
@@ -245,6 +246,22 @@ export const SessionSocketProvider: React.FC<SessionSocketProviderProps> = ({
   const connect = useCallback(
     async (targetSessionId: string) => {
       cleanup();
+
+      // Присоединяемся к сессии через REST API перед WebSocket подключением.
+      // Это необходимо для приглашённых пользователей, которые переходят по ссылке
+      // и ещё не являются участником сессии (SessionMember).
+      try {
+        await joinSessionApi(targetSessionId);
+      } catch (error) {
+        const status = (error as Error & { status?: number }).status;
+        if (status === 404) {
+          console.error('Session not found:', targetSessionId);
+        } else {
+          console.error('Failed to join session:', error);
+        }
+        // Даже если join не удался, пытаемся подключиться к WebSocket —
+        // сервер всё равно ответит ошибкой, но пользователь увидит сообщение.
+      }
 
       try {
         const ws = new WebSocket(wsUrl());

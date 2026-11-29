@@ -9,6 +9,7 @@ import {
   Lightbulb,
   RotateCcw,
   CopyPlus,
+  ArrowLeft,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -306,6 +307,17 @@ export const SessionResult: React.FC<SessionResultProps> = ({ sessionId }) => {
   return (
     <div className="min-h-screen bg-neutral-50">
       <div className="max-w-4xl mx-auto px-4 py-8 flex flex-col gap-4">
+        {/* ——— Back button ——— */}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate('/dashboard')}
+          aria-label="Вернуться к списку сессий"
+        >
+          <ArrowLeft size={14} aria-hidden="true" />
+          Назад к моим сессиям
+        </Button>
+
         {/* ——— Header ——— */}
         <header className="flex items-center justify-between gap-2">
           <div>

@@ -7,9 +7,15 @@ export interface User {
 export interface SessionConfig {
   voteLimit: number;
   finalistsCount: number;
-  discussionDurationMin: number;
-  votingDurationMin: number;
-  refinementDurationMin: number;
+  discussionDurationMin?: number;
+  votingDurationMin?: number;
+  refinementDurationMin?: number;
+  perStageDeadlines?: {
+    discussion?: string;
+    voting?: string;
+    refinement?: string;
+    final?: string;
+  };
 }
 
 export type SessionMode = 'QUICK' | 'TEAM' | 'ASYNC' | 'PERSONAL';

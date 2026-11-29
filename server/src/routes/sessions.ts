@@ -209,8 +209,8 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
                 },
                 memberRole: { type: 'string' },
                 joinedAt: { type: 'string', format: 'date-time' },
-                ideas: { type: 'array', items: { type: 'object' } },
-                members: { type: 'array', items: { type: 'object' } },
+                ideas: { type: 'array', items: { type: 'object', additionalProperties: true } },
+                members: { type: 'array', items: { type: 'object', additionalProperties: true } },
               },
               description: 'Полные данные сессии с идеями и участниками.',
             },
@@ -233,6 +233,7 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
 
         const result = await getSessionWithMembership(id, userId);
 
+        // Debug logging
         if (!result) {
           const error = new Error('Session not found or you are not a member') as Error & {
             code?: string;
@@ -243,7 +244,7 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
           throw error;
         }
 
-        return {
+        const response = {
           session: {
             id: result.session.id,
             organizerId: result.session.organizerId,
@@ -258,29 +259,33 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
           },
           memberRole: result.memberRole,
           joinedAt: result.joinedAt,
-          ideas: result.ideas.map((idea: any) => ({
-            id: idea.id,
-            title: idea.title,
-            content: idea.content,
-            status: idea.status,
-            authorId: idea.authorId,
-            author: idea.author,
-            createdAt: idea.createdAt.toISOString(),
-            votes: idea.votes.map((v: any) => ({
-              id: v.id,
-              userId: v.userId,
-              user: v.user,
-              createdAt: v.createdAt.toISOString(),
-            })),
-          })),
+          ideas: result.ideas.map((idea: any) => {
+            const mapped = {
+              id: idea.id,
+              title: idea.title,
+              content: idea.content,
+              status: idea.status,
+              authorId: idea.authorId,
+              author: idea.author ? { id: idea.author.id, email: idea.author.email } : undefined,
+              createdAt: idea.createdAt.toISOString(),
+              votes: (idea.votes || []).map((v: any) => ({
+                id: v.id,
+                userId: v.userId,
+                user: v.user ? { id: v.user.id, email: v.user.email } : undefined,
+                createdAt: v.createdAt.toISOString(),
+              })),
+            };
+            return mapped;
+          }),
           members: result.members.map((m: any) => ({
             id: m.id,
             userId: m.userId,
-            user: m.user,
+            user: m.user ? { id: m.user.id, email: m.user.email } : undefined,
             role: m.role,
             joinedAt: m.joinedAt.toISOString(),
           })),
         };
+        return response;
       }
     );
 
@@ -309,8 +314,8 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
                 currentStage: { type: 'string' },
                 stageDeadline: { type: 'string', format: 'date-time', nullable: true },
                 status: { type: 'string' },
-                ideas: { type: 'array', items: { type: 'object' } },
-                members: { type: 'array', items: { type: 'object' } },
+                ideas: { type: 'array', items: { type: 'object', additionalProperties: true } },
+                members: { type: 'array', items: { type: 'object', additionalProperties: true } },
                 onlineUsers: { type: 'array', items: { type: 'string' } },
               },
               description: 'Текущее состояние сессии.'

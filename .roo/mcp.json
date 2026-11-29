@@ -45,6 +45,22 @@
 				"shadcn-vue@latest",
 				"mcp"
 			]
+		},
+		"21st": {
+			"type": "streamable-http",
+			"url": "https://21st.dev/api/mcp",
+			"headers": {
+				"x-api-key": "21st_sk_1d0e545d1f6d0cb5de545567f934a5e62d764ce667f3ee24c646136128e194ce"
+			},
+			"disabled": false,
+			"alwaysAllow": []
+		},
+		"shadcn": {
+			"command": "npx",
+			"args": [
+				"shadcn@latest",
+				"mcp"
+			]
 		}
 	}
 }

@@ -16,10 +16,11 @@ const STAGE_ORDER: string[] = [
 interface SessionConfig {
   voteLimit: number;
   finalistsCount: number;
-  discussionDurationMin: number;
-  votingDurationMin: number;
-  refinementDurationMin: number;
+  discussionDurationMin?: number;
+  votingDurationMin?: number;
+  refinementDurationMin?: number;
   perStageDeadlines?: {
+    discussion?: string;
     voting?: string;
     refinement?: string;
     final?: string;
@@ -42,6 +43,9 @@ function getNextStage(currentStage: string): string | null {
 function calculateDeadline(config: SessionConfig, targetStage: string, sessionMode: string): Date {
   // ASYNC режим: абсолютные дедлайны из perStageDeadlines
   if (sessionMode === 'ASYNC' && config.perStageDeadlines) {
+    if (targetStage === 'DISCUSSION' && config.perStageDeadlines.discussion) {
+      return new Date(config.perStageDeadlines.discussion);
+    }
     if (targetStage === 'VOTING_ROUND_1' && config.perStageDeadlines.voting) {
       return new Date(config.perStageDeadlines.voting);
     }
@@ -56,12 +60,14 @@ function calculateDeadline(config: SessionConfig, targetStage: string, sessionMo
   // Синхронные режимы: длительность от текущего момента
   const now = Date.now();
   switch (targetStage) {
+    case 'DISCUSSION':
+      return new Date(now + (config.discussionDurationMin || 30) * 60 * 1000);
     case 'VOTING_ROUND_1':
-      return new Date(now + config.votingDurationMin * 60 * 1000);
+      return new Date(now + (config.votingDurationMin || 15) * 60 * 1000);
     case 'REFINEMENT':
-      return new Date(now + config.refinementDurationMin * 60 * 1000);
+      return new Date(now + (config.refinementDurationMin || 15) * 60 * 1000);
     case 'FINAL_VOTE':
-      return new Date(now + config.votingDurationMin * 60 * 1000);
+      return new Date(now + (config.votingDurationMin || 15) * 60 * 1000);
     default:
       return new Date(now + 30 * 60 * 1000);
   }
