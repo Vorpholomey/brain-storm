@@ -1,0 +1,55 @@
+# ============================================
+# .dockerignore для Brain Storm
+# Исключает лишние файлы из Docker context
+# ============================================
+
+# — Зависимости —
+node_modules/
+
+# — Скомпилированные артефакты —
+dist/
+build/
+
+# — Git —
+.git/
+.gitignore
+
+# — Переменные окружения (секреты) —
+.env
+!.env.example
+
+# — IDE / Редакторы —
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# — macOS —
+.DS_Store
+
+# — Docker файлы (не нужны внутри контекста) —
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# — Документация и планы —
+*.md
+plans/
+
+# — Тесты (не нужны в production образе) —
+*.test.ts
+*.spec.ts
+__tests__/
+coverage/
+
+# — Roo Rules —
+.roo/
+.roomodes
+
+# — Логи —
+*.log
+npm-debug.log*
+
+# — Прочее —
+Thumbs.db
