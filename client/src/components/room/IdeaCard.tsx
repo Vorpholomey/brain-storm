@@ -5,6 +5,12 @@ import { Avatar, AvatarGroup, type AvatarItem } from '../ui/Avatar';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { CommentsThread, type CommentItem } from './CommentsThread';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '../ui/tooltip';
 import { Idea, SessionMode, SessionStage } from '../../types';
 
 // ——— Types ———
@@ -23,6 +29,8 @@ export interface IdeaCardProps {
   mode?: SessionMode;
   selectedIdeaId?: string | null;
   onSelectIdea?: (ideaId: string) => void;
+  // Карта userId → name для отображения имён пользователей
+  userNameMap?: Record<string, string>;
 }
 
 const STATUS_BADGE_MAP: Record<string, 'refinement' | 'completed'> = {
@@ -52,6 +60,7 @@ export const IdeaCard = React.memo<IdeaCardProps>(function IdeaCard({
   mode,
   selectedIdeaId,
   onSelectIdea,
+  userNameMap,
 }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -77,17 +86,17 @@ export const IdeaCard = React.memo<IdeaCardProps>(function IdeaCard({
 
   const votingAvatars: AvatarItem[] = votingUserIds.map((userId) => ({
     userId,
-    name: `User ${userId.slice(0, 4)}`,
+    name: userNameMap?.[userId] ?? userId,
   }));
 
-  const authorName = idea.author?.email ?? 'Аноним';
+  const authorName = idea.author?.name ?? idea.author?.email ?? 'Аноним';
   const authorId = idea.authorId;
 
   return (
     <Card id={`idea-card-${idea.id}`} className="flex flex-col">
       {/* ——— Header: title + status badge ——— */}
       <div className="flex items-start justify-between gap-2 mb-2">
-        <h3 className="text-lg font-semibold text-neutral-800 leading-snug">
+        <h3 className="text-lg font-semibold text-foreground leading-snug">
           {idea.title}
         </h3>
         {statusBadgeVariant && statusBadgeLabel && (
@@ -96,7 +105,7 @@ export const IdeaCard = React.memo<IdeaCardProps>(function IdeaCard({
       </div>
 
       {/* ——— Content ——— */}
-      <div className="text-sm text-neutral-600 mb-3">
+      <div className="text-sm text-muted-foreground mb-3">
         <p
           className={
  needsCollapse && !expanded ? 'line-clamp-4' : ''
@@ -105,11 +114,12 @@ export const IdeaCard = React.memo<IdeaCardProps>(function IdeaCard({
           {idea.content ?? ''}
         </p>
         {needsCollapse && (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={handleToggleExpand}
-            className="inline-flex items-center gap-1 mt-1 text-xs font-medium text-neutral-500 hover:text-neutral-700 transition-colors"
             aria-expanded={expanded}
+            className="h-auto p-0 text-muted-foreground hover:text-foreground"
           >
             {expanded ? (
               <>
@@ -122,16 +132,16 @@ export const IdeaCard = React.memo<IdeaCardProps>(function IdeaCard({
                 Развернуть
               </>
             )}
-          </button>
+          </Button>
         )}
       </div>
 
       {/* ——— Footer ——— */}
-      <div className="mt-auto pt-3 border-t border-neutral-200">
+      <div className="mt-auto pt-3 border-t border-border">
         {/* Author row */}
         <div className="flex items-center gap-2 mb-3">
           <Avatar userId={authorId} name={authorName} size="sm" />
-          <span className="text-xs text-neutral-500">{authorName}</span>
+          <span className="text-xs text-muted-foreground">{authorName}</span>
         </div>
 
         {/* Votes + comments row */}
@@ -139,9 +149,9 @@ export const IdeaCard = React.memo<IdeaCardProps>(function IdeaCard({
           {/* Votes */}
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-1.5">
-              <ThumbsUp size={14} className="text-neutral-400" aria-hidden="true" />
+              <ThumbsUp size={14} className="text-muted-foreground" aria-hidden="true" />
               <span
-                className="text-sm font-medium text-neutral-700"
+                className="text-sm font-medium text-foreground"
                 aria-label={`Голосов: ${voteCount}`}
               >
                 {voteCount}
@@ -152,21 +162,34 @@ export const IdeaCard = React.memo<IdeaCardProps>(function IdeaCard({
             )}
           </div>
 
-          {/* Comments indicator */}
-          {(comments?.length ?? 0) > 0 && (
-            <div className="flex items-center gap-1 text-neutral-400" aria-label={`Комментариев: ${comments?.length ?? 0}`}>
-              <MessageSquare size={14} aria-hidden="true" />
-              <span className="text-xs font-medium">{comments?.length ?? 0}</span>
-            </div>
-          )}
+          {/* Comments indicator — интерактивная кнопка с Tooltip */}
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
+                  aria-label={`Комментариев: ${comments?.length ?? 0}`}
+                >
+                  <MessageSquare size={14} aria-hidden="true" />
+                  <span className="text-xs font-medium">{comments?.length ?? 0}</span>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p className="text-sm">
+                  {comments?.length ?? 0} {comments?.length === 1 ? 'комментарий' : 'комментариев'}
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
 
         {/* Vote button (standard modes) / Select button (PERSONAL mode) */}
         {isPersonal ? (
           isSelected ? (
-            <div className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-md bg-stage-completed/10 border border-stage-completed/30" role="status" aria-label="Идея выбрана">
-              <Check size={16} className="text-stage-completed" aria-hidden="true" />
-              <span className="text-sm font-medium text-stage-completed">Выбрано</span>
+            <div className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-md bg-success/10 border border-success/30" role="status" aria-label="Идея выбрана">
+              <Check size={16} className="text-success" aria-hidden="true" />
+              <span className="text-sm font-medium text-success">Выбрано</span>
             </div>
           ) : (
             <Button

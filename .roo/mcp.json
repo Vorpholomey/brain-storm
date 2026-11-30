@@ -53,7 +53,20 @@
 				"x-api-key": "21st_sk_1d0e545d1f6d0cb5de545567f934a5e62d764ce667f3ee24c646136128e194ce"
 			},
 			"disabled": false,
-			"alwaysAllow": []
+			"alwaysAllow": [],
+			"disabledTools": [
+				"video_export_status",
+				"video_export",
+				"video_snapshot",
+				"video_finalize_asset",
+				"video_upload_asset",
+				"video_propose_variants",
+				"video_apply_ops",
+				"video_get_doc",
+				"video_create_project",
+				"video_search_blocks",
+				"video_list_blocks"
+			]
 		},
 		"shadcn": {
 			"command": "npx",

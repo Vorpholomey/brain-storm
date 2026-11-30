@@ -1,16 +1,15 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
-
-const btnBase =
-  'inline-flex items-center justify-center font-medium rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+import { cn } from '@/lib/utils';
 
 const btnVariants = {
   primary:
-    'bg-primary text-white hover:bg-primary-hover active:bg-primary-hover',
+    'bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-hover focus-visible:ring-primary',
   secondary:
-    'bg-neutral-100 text-neutral-800 hover:bg-neutral-200 active:bg-neutral-200',
-  ghost: 'bg-transparent text-neutral-700 hover:bg-neutral-100 active:bg-neutral-100',
-  danger: 'bg-danger text-white hover:opacity-90 active:opacity-80',
+    'bg-secondary text-secondary-foreground hover:bg-neutral-200 active:bg-neutral-200 focus-visible:ring-primary',
+  ghost: 'bg-transparent text-neutral-700 hover:bg-neutral-100 active:bg-neutral-100 focus-visible:ring-primary',
+  danger: 'bg-danger text-primary-foreground hover:opacity-90 active:opacity-80 focus-visible:ring-danger',
+  outline: 'border border-neutral-300 bg-transparent text-foreground hover:bg-neutral-50 focus-visible:ring-primary',
 };
 
 const btnSizes = {
@@ -20,7 +19,7 @@ const btnSizes = {
 };
 
 export interface ButtonProps {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline';
   size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
   disabled?: boolean;
@@ -60,7 +59,13 @@ export const Button: React.FC<ButtonProps> = ({
       aria-describedby={ariaDescribedby}
       aria-expanded={ariaExpanded}
       aria-haspopup={ariaHaspopup}
-      className={`${btnBase} ${btnVariants[variant]} ${btnSizes[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={cn(
+        'inline-flex items-center justify-center font-medium rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed',
+        btnVariants[variant],
+        btnSizes[size],
+        fullWidth && 'w-full',
+        className,
+      )}
       disabled={disabled || loading}
       onClick={onClick}
     >

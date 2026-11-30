@@ -203,9 +203,17 @@ export const SessionSocketProvider: React.FC<SessionSocketProviderProps> = ({
         }
         case 'idea_created': {
           const p = msg.payload as IdeaCreatedPayload;
-          // Обновляем ideas в sessionState
+          // Обновляем ideas в sessionState с проверкой на дубликаты
           setSessionState((prev) => {
             if (!prev) return prev;
+            // Проверяем, существует ли уже идея с таким ID
+            const existingIndex = prev.ideas.findIndex((i) => i.id === p.idea.id);
+            if (existingIndex !== -1) {
+              // Идея уже есть — заменяем вместо дублирования
+              const updatedIdeas = [...prev.ideas];
+              updatedIdeas[existingIndex] = p.idea;
+              return { ...prev, ideas: updatedIdeas };
+            }
             return { ...prev, ideas: [...prev.ideas, p.idea] };
           });
           emit('idea_created', p);
@@ -244,23 +252,24 @@ export const SessionSocketProvider: React.FC<SessionSocketProviderProps> = ({
   // -----------------------------------------------------------------------
 
   const connect = useCallback(
-    async (targetSessionId: string) => {
+    async (targetSessionId: string, isInitial: boolean = true) => {
       cleanup();
 
-      // Присоединяемся к сессии через REST API перед WebSocket подключением.
-      // Это необходимо для приглашённых пользователей, которые переходят по ссылке
-      // и ещё не являются участником сессии (SessionMember).
-      try {
-        await joinSessionApi(targetSessionId);
-      } catch (error) {
-        const status = (error as Error & { status?: number }).status;
-        if (status === 404) {
-          console.error('Session not found:', targetSessionId);
-        } else {
-          console.error('Failed to join session:', error);
+      // Присоединяемся к сессии через REST API только при первом подключении.
+      // При реконнектах joinSessionApi() не нужен — запись SessionMember уже существует.
+      if (isInitial) {
+        try {
+          await joinSessionApi(targetSessionId);
+        } catch (error) {
+          const status = (error as Error & { status?: number }).status;
+          if (status === 404) {
+            console.error('Session not found:', targetSessionId);
+          } else {
+            console.error('Failed to join session:', error);
+          }
+          // Даже если join не удался, пытаемся подключиться к WebSocket —
+          // сервер всё равно ответит ошибкой, но пользователь увидит сообщение.
         }
-        // Даже если join не удался, пытаемся подключиться к WebSocket —
-        // сервер всё равно ответит ошибкой, но пользователь увидит сообщение.
       }
 
       try {
@@ -353,7 +362,7 @@ export const SessionSocketProvider: React.FC<SessionSocketProviderProps> = ({
         } catch {
           // Ошибка синхронизации — переподключимся всё равно
         }
-        connect(targetSessionId);
+        connect(targetSessionId, false);
       }, delay);
     },
     [connect],

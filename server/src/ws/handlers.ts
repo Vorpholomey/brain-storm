@@ -31,13 +31,13 @@ async function loadSessionState(sessionId: string) {
     include: {
       ideas: {
         include: {
-          author: { select: { id: true, email: true } },
-          votes: { include: { user: { select: { id: true, email: true } } } },
-          comments: { include: { user: { select: { id: true, email: true } } } },
+          author: { select: { id: true, name: true, email: true } },
+          votes: { include: { user: { select: { id: true, name: true, email: true } } } },
+          comments: { include: { user: { select: { id: true, name: true, email: true } } } },
         },
       },
       members: {
-        include: { user: { select: { id: true, email: true } } },
+        include: { user: { select: { id: true, name: true, email: true } } },
       },
     },
   });
@@ -63,26 +63,26 @@ async function loadSessionState(sessionId: string) {
       content: idea.content,
       status: idea.status,
       authorId: idea.authorId,
-      author: idea.author ? { id: idea.author.id, email: idea.author.email } : undefined,
+      author: idea.author ? { id: idea.author.id, name: idea.author.name, email: idea.author.email } : undefined,
       createdAt: idea.createdAt.toISOString(),
       votes: (idea.votes || []).map((v: any) => ({
         id: v.id,
         userId: v.userId,
-        user: v.user ? { id: v.user.id, email: v.user.email } : undefined,
+        user: v.user ? { id: v.user.id, name: v.user.name, email: v.user.email } : undefined,
         createdAt: v.createdAt.toISOString(),
       })),
       comments: (idea.comments as any[]).map((c: any) => ({
         id: c.id,
         text: c.text,
         userId: c.userId,
-        user: c.user ? { id: c.user.id, email: c.user.email } : undefined,
+        user: c.user ? { id: c.user.id, name: c.user.name, email: c.user.email } : undefined,
         createdAt: c.createdAt.toISOString(),
       })),
     })),
     members: (session.members as any[]).map((m) => ({
       id: m.id,
       userId: m.userId,
-      user: m.user ? { id: m.user.id, email: m.user.email } : undefined,
+      user: m.user ? { id: m.user.id, name: m.user.name, email: m.user.email } : undefined,
       role: m.role,
       joinedAt: m.joinedAt.toISOString(),
     })),
@@ -201,7 +201,7 @@ export async function handleCreateIdea(
       status: 'DISCUSSION',
     },
     include: {
-      author: { select: { id: true, email: true } },
+      author: { select: { id: true, name: true, email: true } },
     },
   });
 
@@ -211,7 +211,7 @@ export async function handleCreateIdea(
     content: idea.content,
     status: idea.status,
     authorId: idea.authorId,
-    author: idea.author ? { id: idea.author.id, email: idea.author.email } : undefined,
+    author: idea.author ? { id: idea.author.id, name: idea.author.name, email: idea.author.email } : undefined,
     createdAt: idea.createdAt.toISOString(),
     votes: [],
   };

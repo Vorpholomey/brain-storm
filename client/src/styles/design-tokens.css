@@ -1,0 +1,91 @@
+/* ===================================================================
+   Design Tokens — Сервис мозгового штурма
+   ===================================================================
+   Все цвета, отступы, радиусы, тени, переходы — только через токены.
+   Хардкод #hex и p-[18px] запрещён.
+   =================================================================== */
+
+:root {
+  /* ——— Primary ——— */
+  --primary: 221 86% 53%;       /* #2563EB */
+  --primary-hover: 223 90% 45%; /* #1D4ED8 */
+  --primary-soft: 222 70% 95%;  /* #EFF6FF */
+
+  /* ——— Semantic ——— */
+  --success: 163 88% 53%;       /* #10B981 */
+  --success-soft: 153 46% 95%;  /* #ECFDF5 */
+  --warning: 38 92% 50%;        /* #F59E0B */
+  --warning-soft: 43 96% 94%;   /* #FFFBEB */
+  --danger: 0 84% 60%;          /* #EF4444 */
+  --danger-soft: 0 94% 96%;     /* #FEF2F2 */
+
+  /* ——— Stages ——— */
+  --stage-discussion: 217 91% 60%;  /* #3B82F6 */
+  --stage-voting: 38 92% 50%;       /* #F59E0B */
+  --stage-refinement: 264 70% 60%;  /* #8B5CF6 */
+  --stage-final: 0 84% 60%;         /* #EF4444 */
+  --stage-completed: 163 88% 53%;   /* #10B981 */
+
+  /* ——— Neutral Scale ——— */
+  --neutral-50: 210 40% 98%;    /* #F9FAFB */
+  --neutral-100: 210 40% 95%;   /* #F3F4F6 */
+  --neutral-200: 210 40% 89%;   /* #E5E7EB */
+  --neutral-300: 210 40% 81%;   /* #D1D5DB */
+  --neutral-400: 210 40% 65%;   /* #9CA3AF */
+  --neutral-500: 210 40% 48%;   /* #6B7280 */
+  --neutral-600: 210 40% 34%;   /* #4B5563 */
+  --neutral-700: 210 40% 24%;   /* #374151 */
+  --neutral-800: 210 40% 14%;   /* #1F2937 */
+  --neutral-900: 210 40% 7%;    /* #111827 */
+
+  /* ——— Surface ——— */
+  --background: var(--neutral-50);
+  --surface: 0 0% 100%;
+  --surface-hover: var(--neutral-50);
+  --border: var(--neutral-200);
+
+  /* ——— shadcn/ui tokens ——— */
+  --foreground: var(--neutral-900);
+  --primary-foreground: 0 0% 98%;
+  --ring: var(--primary);
+  --ring-offset: 0 0% 100%;
+  --muted: var(--neutral-100);
+  --muted-foreground: var(--neutral-500);
+  --accent: var(--neutral-100);
+  --accent-foreground: var(--neutral-900);
+  --destructive: var(--danger);
+  --destructive-foreground: 0 0% 98%;
+  --popover: 0 0% 100%;
+  --popover-foreground: var(--neutral-900);
+  --card: 0 0% 100%;
+  --card-foreground: var(--neutral-900);
+  --input: var(--neutral-200);
+  --secondary: var(--neutral-100);
+  --secondary-foreground: var(--neutral-900);
+
+  /* ——— Typography ——— */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* ——— Radii ——— */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* ——— Shadows ——— */
+  --shadow-card: 0 1px 3px rgba(17, 24, 39, 0.06), 0 1px 2px rgba(17, 24, 39, 0.04);
+  --shadow-modal: 0 10px 40px rgba(17, 24, 39, 0.15);
+  --shadow-dropdown: 0 4px 16px rgba(17, 24, 39, 0.10);
+
+  /* ——— Transitions ——— */
+  --transition-fast: 150ms ease;
+  --transition-modal: 250ms ease;
+}
+
+/* ——— Dark mode (future-ready) ——— */
+.dark {
+  --background: var(--neutral-900);
+  --surface: var(--neutral-800);
+  --surface-hover: var(--neutral-700);
+  --border: var(--neutral-700);
+}

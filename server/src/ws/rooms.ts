@@ -16,6 +16,15 @@ export function joinRoom(sessionId: string, socketId: string, userId: string, so
     roomMap.set(sessionId, new Map());
   }
   const room = roomMap.get(sessionId)!;
+
+  // Удаляем старый сокет того же пользователя из этой комнаты
+  for (const [existingSocketId, entry] of room) {
+    if (entry.userId === userId) {
+      room.delete(existingSocketId);
+      break;
+    }
+  }
+
   room.set(socketId, { userId, socket });
   logger.info({ sessionId, socketId, userId, size: room.size }, 'Socket joined room');
 }
@@ -36,7 +45,8 @@ export function getOnlineUsers(sessionId: string): string[] {
   if (!room) {
     return [];
   }
-  return Array.from(room.values()).map((e) => e.userId);
+  // Используй Set для уникализации userId
+  return Array.from(new Set(Array.from(room.values()).map((e) => e.userId)));
 }
 
 export function getRoomSize(sessionId: string): number {

@@ -112,7 +112,7 @@ function buildMarkdown({
   if (winner) {
     lines.push(`**${winner.title}**`);
     lines.push(winner.content);
-    lines.push(`Автор: ${winner.author?.email ?? 'Аноним'}`);
+    lines.push(`Автор: ${winner.author?.name ?? winner.author?.email ?? 'Аноним'}`);
   } else {
     lines.push('Идея не выбрана.');
   }
@@ -340,7 +340,7 @@ export const SessionResult: React.FC<SessionResultProps> = ({ sessionId }) => {
                 </h2>
                 {winner && (
                   <p className="text-xs text-neutral-500 mt-1">
-                    Автор: {winner.author?.email ?? 'Аноним'}
+                    Автор: {winner.author?.name ?? winner.author?.email ?? 'Аноним'}
                   </p>
                 )}
               </div>

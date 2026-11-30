@@ -105,7 +105,7 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
           id: c.id,
           text: c.text,
           createdAt: c.createdAt,
-          authorName: c.user?.email ?? 'Аноним',
+          authorName: c.user?.name ?? c.user?.email ?? 'Аноним',
         }));
       } else {
         commentsMap[idea.id] = [];
@@ -269,7 +269,7 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
             id: comment.id,
             text: comment.text,
             createdAt: comment.createdAt,
-            authorName: 'Вы',
+            authorName: user?.name ?? 'Вы',
           },
         ],
       }));
@@ -340,15 +340,30 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
   const isAsync = mode === 'ASYNC';
   const selectedIdeaId = sessionState?.selectedIdeaId ?? null;
 
+  // User name map: userId → name
+  const userNameMap: Record<string, string> = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const member of members) {
+      map[member.userId] = member.user?.name ?? member.user?.email ?? member.userId;
+    }
+    // Also populate from idea authors
+    for (const idea of ideas) {
+      if (idea.author && !map[idea.authorId]) {
+        map[idea.authorId] = idea.author.name ?? idea.author.email ?? idea.authorId;
+      }
+    }
+    return map;
+  }, [members, ideas]);
+
   // Leaders data (top ideas by votes) — после ideas
   const leaderIdeas: LeaderIdea[] = useMemo(() => {
     return ideas.map((idea) => ({
       id: idea.id,
       title: idea.title,
       votesCount: ideaVotes[idea.id]?.count ?? 0,
-      authorName: idea.author?.email ?? 'Аноним',
+      authorName: userNameMap[idea.authorId] ?? 'Аноним',
     }));
-  }, [ideas, ideaVotes]);
+  }, [ideas, ideaVotes, userNameMap]);
 
   // -----------------------------------------------------------------------
   // Render
@@ -384,6 +399,7 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
         stageDeadline={stageDeadline}
         serverOffset={serverOffset}
         onlineUsers={onlineUsers}
+        userNameMap={userNameMap}
         isOrganizer={isOrganizer}
         mode={mode}
         onStageChange={isOrganizer ? handleStageChange : undefined}
@@ -413,6 +429,7 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
               mode={mode}
               selectedIdeaId={selectedIdeaId}
               onSelectIdea={handleSelectIdea}
+              userNameMap={userNameMap}
             />
           </div>
         </main>
@@ -541,10 +558,10 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
               return (
                 <li key={m.id} className={styles.memberItem}>
                   <div className={styles.memberAvatar}>
-                    {(m.user?.email ?? '?')[0].toUpperCase()}
+                    {(m.user?.name ?? m.user?.email ?? '?').slice(0, 2).toUpperCase()}
                   </div>
                   <div className={styles.memberName}>
-                    <div>{m.user?.email ?? 'Unknown'}</div>
+                    <div>{m.user?.name ?? m.user?.email ?? 'Unknown'}</div>
                     <div className={styles.memberRole}>{m.role}</div>
                   </div>
                   {isOnline && (

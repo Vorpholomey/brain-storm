@@ -6,6 +6,7 @@ import {
   User,
   Star,
 } from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger } from '../ui/tabs';
 import { IdeaCard } from './IdeaCard';
 import type { CommentItem } from './CommentsThread';
 import { Idea, SessionMode, SessionStage } from '../../types';
@@ -27,6 +28,8 @@ interface IdeaFeedProps {
   mode?: SessionMode;
   selectedIdeaId?: string | null;
   onSelectIdea?: (ideaId: string) => void;
+  // Карта userId → name для отображения имён пользователей
+  userNameMap?: Record<string, string>;
 }
 
 const SORT_OPTIONS: { key: SortMode; label: string; Icon: React.FC<{ className?: string }> }[] = [
@@ -50,6 +53,7 @@ export const IdeaFeed: React.FC<IdeaFeedProps> = React.memo(function IdeaFeed({
   mode,
   selectedIdeaId,
   onSelectIdea,
+  userNameMap,
 }) {
   const [sortMode, setSortMode] = React.useState<SortMode>('time');
 
@@ -84,37 +88,24 @@ export const IdeaFeed: React.FC<IdeaFeedProps> = React.memo(function IdeaFeed({
   return (
     <section aria-label="Список идей" className="flex flex-col gap-4">
       {/* ——— Sort bar ——— */}
-      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Сортировка идей">
-        {SORT_OPTIONS.map(({ key, label, Icon }) => {
-          const isActive = sortMode === key;
-          return (
-            <button
+      <Tabs value={sortMode} onValueChange={(v) => handleSortChange(v as SortMode)}>
+        <TabsList className="flex flex-wrap h-auto bg-muted/50">
+          {SORT_OPTIONS.map(({ key, label, Icon }) => (
+            <TabsTrigger
               key={key}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              tabIndex={isActive ? 0 : -1}
-              onClick={() => handleSortChange(key)}
-              className={`
-                inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium
-                transition-colors border-b-2
-                ${
-                  isActive
-                    ? 'border-b-2 border-primary text-neutral-800 bg-neutral-100'
-                    : 'border-b-2 border-transparent text-neutral-500 hover:text-neutral-700 hover:bg-neutral-50'
-                }
-              `}
+              value={key}
+              className="flex items-center gap-1.5 data-[state=active]:bg-background data-[state=active]:text-foreground"
             >
               <Icon className="w-4 h-4" aria-hidden="true" />
               {label}
-            </button>
-          );
-        })}
-      </div>
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-      {/* ——— Ideas grid ——— */}
-      {displayedIdeas.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4" role="tabpanel">
+        {/* ——— Ideas grid ——— */}
+        <div className="mt-4">
+          {displayedIdeas.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
           {displayedIdeas.map((idea, index) => {
             const voteData = ideaVotes[idea.id];
             const voteCount = voteData?.count ?? 0;
@@ -137,24 +128,27 @@ export const IdeaFeed: React.FC<IdeaFeedProps> = React.memo(function IdeaFeed({
                 mode={mode}
                 selectedIdeaId={selectedIdeaId}
                 onSelectIdea={onSelectIdea}
+                userNameMap={userNameMap}
               />
             );
           })}
+            </div>
+          ) : (
+            /* ——— Empty state ——— */
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <div className="flex items-center justify-center w-16 h-16 mb-4 bg-muted rounded-md">
+                <Lightbulb className="w-8 h-8 text-muted-foreground" aria-hidden="true" />
+              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-1">
+                Пока нет идей
+              </h3>
+              <p className="text-sm text-muted-foreground max-w-xs">
+                Будьте первым — поделитесь своей идеей с остальными участниками.
+              </p>
+            </div>
+          )}
         </div>
-      ) : (
-        /* ——— Empty state ——— */
-        <div className="flex flex-col items-center justify-center py-12 text-center" role="tabpanel">
-          <div className="flex items-center justify-center w-16 h-16 mb-4 bg-neutral-100 rounded-md">
-            <Lightbulb className="w-8 h-8 text-neutral-400" aria-hidden="true" />
-          </div>
-          <h3 className="text-lg font-semibold text-neutral-700 mb-1">
-            Пока нет идей
-          </h3>
-          <p className="text-sm text-neutral-500 max-w-xs">
-            Будьте первым — поделитесь своей идеей с остальными участниками.
-          </p>
-        </div>
-      )}
+      </Tabs>
     </section>
   );
 });

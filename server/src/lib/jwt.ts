@@ -3,9 +3,9 @@ import jwt from 'jsonwebtoken';
 const ACCESS_SECRET = process.env.JWT_ACCESS_SECRET ?? 'fallback-access-secret';
 const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? 'fallback-refresh-secret';
 
-export function generateAccessToken(payload: { userId: string }): string {
+export function generateAccessToken(payload: { userId: string; name?: string }): string {
   return jwt.sign(
-    { userId: payload.userId },
+    { userId: payload.userId, name: payload.name },
     ACCESS_SECRET,
     {
       algorithm: 'HS256',
@@ -25,9 +25,10 @@ export function generateRefreshToken(payload: { userId: string }): string {
   );
 }
 
-export function verifyAccessToken(token: string): { userId: string } {
+export function verifyAccessToken(token: string): { userId: string; name?: string } {
   return jwt.verify(token, ACCESS_SECRET, { algorithms: ['HS256'] }) as {
     userId: string;
+    name?: string;
   };
 }
 

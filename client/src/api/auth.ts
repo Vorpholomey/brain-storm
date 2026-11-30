@@ -4,12 +4,13 @@ const BASE_URL = '/api';
 
 interface ApiUser {
   id: string;
+  name: string;
   email: string;
   createdAt: string;
 }
 
 function mapUser(u: ApiUser): User {
-  return { id: u.id, email: u.email, createdAt: u.createdAt };
+  return { id: u.id, name: u.name, email: u.email, createdAt: u.createdAt };
 }
 
 async function handleResponse<T>(response: Response): Promise<T> {
@@ -148,15 +149,12 @@ export async function apiFetch(
 // Public API functions
 // ----------------------------------------------------------------
 
-export async function register(email: string, password: string, name?: string): Promise<{ user: User }> {
-  const body: Record<string, string> = { email, password };
-  if (name) body.name = name;
-
+export async function register(email: string, password: string, name: string): Promise<{ user: User }> {
   const response = await fetch(`${BASE_URL}/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
-    body: JSON.stringify(body),
+    body: JSON.stringify({ email, password, name }),
   });
   const data = await handleResponse<{ user: ApiUser }>(response);
   return { user: mapUser(data.user) };

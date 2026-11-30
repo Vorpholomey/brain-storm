@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, ChevronRight, ChevronLeft } from 'lucide-react';
-import type { SessionMode } from '@/types';
+import type { SessionMode, SessionConfig } from '@/types';
 import { Button } from '@/components/ui/Button';
 import { Step1TopicMode, validateStep1 } from '@/components/wizard/Step1TopicMode';
 import { Step2Stages, validateStep2, defaultData as defaultStageData } from '@/components/wizard/Step2Stages';
@@ -11,6 +11,29 @@ import { createSession } from '@/api/sessions';
 
 const STORAGE_KEY = 'brainstorm_session_draft';
 const DEBOUNCE_MS = 500;
+
+/**
+ * Вычисляет абсолютные дедлайны для каждого этапа асинхронной сессии
+ * на основе даты/времени начала и длительностей этапов.
+ */
+function computePerStageDeadlines(
+  startDate: string,
+  startTime: string,
+  discussionMin: number,
+  votingMin: number,
+  refinementMin: number,
+) {
+  const startDateTime = new Date(`${startDate}T${startTime}`);
+  const discussionDeadline = new Date(startDateTime.getTime() + discussionMin * 60000);
+  const votingDeadline = new Date(discussionDeadline.getTime() + votingMin * 60000);
+  const refinementDeadline = new Date(votingDeadline.getTime() + refinementMin * 60000);
+
+  return {
+    discussion: discussionDeadline.toISOString(),
+    voting: votingDeadline.toISOString(),
+    refinement: refinementDeadline.toISOString(),
+  };
+}
 
 type Step1Data = { topic: string; mode: SessionMode | '' };
 type Step2Data = {
@@ -60,7 +83,8 @@ export const CreateSessionWizard: React.FC = () => {
       }
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
-        return JSON.parse(stored);
+        const parsed = JSON.parse(stored);
+        return { ...parsed, step4: { inviteLink: '' } };
       }
     } catch {
       // Игнорируем ошибки парсинга
@@ -77,7 +101,8 @@ export const CreateSessionWizard: React.FC = () => {
     setSaving(true);
     const timer = setTimeout(() => {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+        const { step4: _, ...toSave } = s;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
       } catch {
         // Хранилище переполнено — игнорируем
       }
@@ -143,18 +168,30 @@ export const CreateSessionWizard: React.FC = () => {
     setCreating(true);
     setError(null);
     try {
+      // Формируем config
+      let finalConfig: SessionConfig = {
+        voteLimit: state.step3.voteLimit,
+        finalistsCount: state.step3.finalistsCount,
+        discussionDurationMin: state.step2.discussionMin,
+        votingDurationMin: state.step2.votingMin,
+        refinementDurationMin: state.step2.refinementMin,
+      };
+
+      // Для ASYNC-режима добавляем абсолютные дедлайны
+      if (mode === 'ASYNC' && state.step2.startDate && state.step2.startTime) {
+        finalConfig.perStageDeadlines = computePerStageDeadlines(
+          state.step2.startDate,
+          state.step2.startTime,
+          state.step2.discussionMin,
+          state.step2.votingMin,
+          state.step2.refinementMin,
+        );
+      }
+
       const result = await createSession({
         topic: state.step1.topic,
         mode,
-        config: {
-          voteLimit: state.step3.voteLimit,
-          finalistsCount: state.step3.finalistsCount,
-          discussionDurationMin: state.step2.discussionMin,
-          votingDurationMin: state.step2.votingMin,
-          refinementDurationMin: state.step2.refinementMin,
-        },
-        startDate: state.step2.startDate || undefined,
-        startTime: state.step2.startTime || undefined,
+        config: finalConfig,
       });
       // Очищаем черновик
       localStorage.removeItem(STORAGE_KEY);
@@ -190,7 +227,7 @@ export const CreateSessionWizard: React.FC = () => {
     <div className="min-h-screen bg-neutral-50">
       {/* Шапка */}
       <header className="bg-white border-b border-neutral-200 px-6 py-4">
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-3xl mx-auto relative">
           <button
             type="button"
             onClick={handleCancel}
@@ -241,7 +278,7 @@ export const CreateSessionWizard: React.FC = () => {
 
           {/* Индикатор сохранения */}
           {saving && (
-            <p className="text-xs text-neutral-400 mt-2">Сохранение черновика...</p>
+            <p className="text-xs text-neutral-400 absolute right-0 top-0">Сохранение черновика...</p>
           )}
         </div>
       </header>

@@ -10,6 +10,7 @@ import { createLogger } from '@/lib/logger';
 const logger = createLogger({ module: 'auth' });
 
 const registerSchema = z.object({
+  name: z.string().min(1),
   email: z.string().email(),
   password: z.string().min(8),
 });
@@ -42,10 +43,11 @@ const userResponseSchema = {
   type: 'object' as const,
   properties: {
     id: { type: 'string' },
+    name: { type: 'string' },
     email: { type: 'string' },
     createdAt: { type: 'string', format: 'date-time' },
   },
-  required: ['id', 'email', 'createdAt'],
+  required: ['id', 'name', 'email', 'createdAt'],
 };
 
 const loginResponseSchema = {
@@ -59,10 +61,11 @@ const loginResponseSchema = {
 const registerBodySchema = {
   type: 'object' as const,
   properties: {
+    name: { type: 'string', minLength: 1, description: 'User display name' },
     email: { type: 'string', format: 'email', description: 'Email address' },
     password: { type: 'string', minLength: 8, description: 'Password (min 8 characters)' },
   },
-  required: ['email', 'password'],
+  required: ['name', 'email', 'password'],
 };
 
 export async function registerAuthRoutes(fastify: FastifyInstance) {
@@ -109,7 +112,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance) {
         },
       },
       async (request, reply) => {
-        const { email, password } = request.body as { email: string; password: string };
+        const { name, email, password } = request.body as { name: string; email: string; password: string };
 
         const existing = await prisma.user.findUnique({ where: { email } });
         if (existing) {
@@ -124,19 +127,19 @@ export async function registerAuthRoutes(fastify: FastifyInstance) {
 
         const passwordHash = await hashPassword(password);
         const user = await prisma.user.create({
-          data: { email, passwordHash },
+          data: { name, email, passwordHash },
         });
 
         logger.info({ userId: user.id }, 'User registered');
 
-        const accessToken = generateAccessToken({ userId: user.id });
+        const accessToken = generateAccessToken({ userId: user.id, name: user.name });
         const refreshToken = generateRefreshToken({ userId: user.id });
 
         reply.setCookie('access_token', accessToken, cookieOptions);
         reply.setCookie('refresh_token', refreshToken, refreshCookieOptions);
 
         return reply.code(201).send({
-          user: { id: user.id, email: user.email, createdAt: user.createdAt.toISOString() },
+          user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt.toISOString() },
         });
       },
     );
@@ -208,14 +211,14 @@ export async function registerAuthRoutes(fastify: FastifyInstance) {
 
         logger.info({ userId: user.id }, 'User logged in');
 
-        const accessToken = generateAccessToken({ userId: user.id });
+        const accessToken = generateAccessToken({ userId: user.id, name: user.name });
         const refreshToken = generateRefreshToken({ userId: user.id });
 
         reply.setCookie('access_token', accessToken, cookieOptions);
         reply.setCookie('refresh_token', refreshToken, refreshCookieOptions);
 
         return {
-          user: { id: user.id, email: user.email, createdAt: user.createdAt.toISOString() },
+          user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt.toISOString() },
         };
       },
     );
@@ -269,14 +272,14 @@ export async function registerAuthRoutes(fastify: FastifyInstance) {
         throw error;
       }
 
-      const accessToken = generateAccessToken({ userId: user.id });
+      const accessToken = generateAccessToken({ userId: user.id, name: user.name });
       const refreshToken = generateRefreshToken({ userId: user.id });
 
       reply.setCookie('access_token', accessToken, cookieOptions);
       reply.setCookie('refresh_token', refreshToken, refreshCookieOptions);
 
       return {
-        user: { id: user.id, email: user.email, createdAt: user.createdAt.toISOString() },
+        user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt.toISOString() },
       };
     });
 
@@ -361,7 +364,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance) {
       }
 
       return {
-        user: { id: user.id, email: user.email, createdAt: user.createdAt.toISOString() },
+        user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt.toISOString() },
       };
     });
   }, { prefix: '/auth' });

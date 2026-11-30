@@ -9,6 +9,7 @@ import { DashboardPage } from '@/pages/DashboardPage';
 import { CreateSessionWizard } from '@/pages/CreateSessionWizard';
 import { SessionRoom } from '@/pages/SessionRoom';
 import { SessionResult } from '@/pages/SessionResult';
+import { ComponentGallery } from '@/components/ui-kit';
 import './index.css';
 
 // Обёртка комнаты сессии: получает sessionId из URL-параметров
@@ -86,6 +87,12 @@ const AppRoutes: React.FC = () => (
         <ProtectedRoute>
           <SessionResultWrapper />
         </ProtectedRoute>
+      }
+    />
+    <Route
+      path="/dev/ui-kit"
+      element={
+        import.meta.env.DEV ? <ComponentGallery /> : <Navigate to="/" replace />
       }
     />
     <Route path="*" element={<Navigate to="/" replace />} />

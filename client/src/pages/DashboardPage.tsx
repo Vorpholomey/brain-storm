@@ -92,7 +92,7 @@ export const DashboardPage: React.FC = () => {
           <h1 className="text-xl font-semibold text-neutral-900">Мои сессии</h1>
           <div className="flex items-center gap-3">
             {user && (
-              <span className="text-sm text-neutral-500">{user.email}</span>
+              <span className="text-sm text-neutral-500">{user.name || user.email}</span>
             )}
             <Button variant="ghost" size="sm" onClick={handleLogout}>
               Выйти

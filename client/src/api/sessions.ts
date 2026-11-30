@@ -29,8 +29,6 @@ export interface CreateSessionPayload {
   topic: string;
   mode: SessionMode;
   config: SessionConfig;
-  startDate?: string;
-  startTime?: string;
 }
 
 export async function getSessionList(): Promise<SessionListItem[]> {

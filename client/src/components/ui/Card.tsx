@@ -1,13 +1,5 @@
 import React from 'react';
-
-const cardBase =
-  'rounded-md border border-neutral-200 bg-white shadow-card transition-colors';
-
-const cardHeader = 'px-4 py-3 border-b border-neutral-200';
-
-const cardTitle = 'text-base font-medium text-neutral-800';
-
-const cardBody = 'px-4 py-3';
+import { cn } from '@/lib/utils';
 
 const accentBorderMap: Record<string, string> = {
   discussion: 'border-stage-discussion',
@@ -39,13 +31,13 @@ export const Card: React.FC<CardProps> = ({
     : '';
 
   return (
-    <div id={id} className={`${cardBase} ${accentClass} ${className}`}>
+    <div id={id} className={cn('rounded-md border border-border bg-surface shadow-card transition-colors', accentClass, className)}>
       {title && (
-        <div className={cardHeader}>
-          <h3 className={cardTitle}>{title}</h3>
+        <div className="px-4 py-3 border-b border-border">
+          <h3 className="text-base font-medium text-foreground">{title}</h3>
         </div>
       )}
-      <div className={cardBody}>{children}</div>
+      <div className="px-4 py-3">{children}</div>
     </div>
   );
 };

@@ -28,6 +28,11 @@ export const AuthPage: React.FC = () => {
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
 
+    if (tab === 'register') {
+      if (!name.trim()) {
+        newErrors.name = 'Введите ваше имя';
+      }
+    }
     if (!EMAIL_REGEX.test(email)) {
       newErrors.email = 'Введите корректный email';
     }
@@ -55,7 +60,7 @@ export const AuthPage: React.FC = () => {
       if (tab === 'login') {
         await login(email, password);
       } else {
-        await register(email, password, name || undefined);
+        await register(email, password, name.trim());
       }
       navigate(redirectUrl, { replace: true });
     } catch (err: unknown) {
@@ -66,8 +71,6 @@ export const AuthPage: React.FC = () => {
     }
   };
 
-  const activeTabClass = styles.auth__tab + ' ' + styles['auth__tab--active'];
-
   return (
     <div className={styles.auth}>
       <div className={styles.auth__card}>
@@ -77,9 +80,9 @@ export const AuthPage: React.FC = () => {
           </h2>
 
           <div className={styles.auth__tabs}>
-            <button
+            <Button
               type="button"
-              className={tab === 'login' ? activeTabClass : styles.auth__tab}
+              variant={tab === 'login' ? 'primary' : 'ghost'}
               onClick={() => {
                 setTab('login');
                 setErrors({});
@@ -87,10 +90,10 @@ export const AuthPage: React.FC = () => {
               }}
             >
               Вход
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className={tab === 'register' ? activeTabClass : styles.auth__tab}
+              variant={tab === 'register' ? 'primary' : 'ghost'}
               onClick={() => {
                 setTab('register');
                 setErrors({});
@@ -98,11 +101,25 @@ export const AuthPage: React.FC = () => {
               }}
             >
               Регистрация
-            </button>
+            </Button>
           </div>
 
           <form onSubmit={handleSubmit} className={styles.auth__form}>
             {generalError && <div className={styles.auth__error}>{generalError}</div>}
+
+            {tab === 'register' && (
+              <Input
+                id="auth-name"
+                name="name"
+                type="text"
+                label="Имя"
+                placeholder="Ваше имя"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                error={errors.name}
+                disabled={loading}
+              />
+            )}
 
             <Input
               id="auth-email"
@@ -129,30 +146,17 @@ export const AuthPage: React.FC = () => {
             />
 
             {tab === 'register' && (
-              <>
-                <Input
-                  id="auth-name"
-                  name="name"
-                  type="text"
-                  label="Имя (необязательно)"
-                  placeholder="Ваше имя"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  disabled={loading}
-                />
-
-                <Input
-                  id="auth-password-confirm"
-                  name="passwordConfirm"
-                  type="password"
-                  label="Подтвердите пароль"
-                  placeholder="Повторите пароль"
-                  value={passwordConfirm}
-                  onChange={(e) => setPasswordConfirm(e.target.value)}
-                  error={errors.passwordConfirm}
-                  disabled={loading}
-                />
-              </>
+              <Input
+                id="auth-password-confirm"
+                name="passwordConfirm"
+                type="password"
+                label="Подтвердите пароль"
+                placeholder="Повторите пароль"
+                value={passwordConfirm}
+                onChange={(e) => setPasswordConfirm(e.target.value)}
+                error={errors.passwordConfirm}
+                disabled={loading}
+              />
             )}
 
             <Button type="submit" fullWidth loading={loading}>

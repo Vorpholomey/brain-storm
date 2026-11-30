@@ -39,6 +39,8 @@ export interface StageContentProps {
   mode?: SessionMode;
   selectedIdeaId?: string | null;
   onSelectIdea?: (ideaId: string) => void;
+  // Карта userId → name для отображения имён пользователей
+  userNameMap?: Record<string, string>;
 }
 
 // ---------------------------------------------------------------------------
@@ -91,6 +93,7 @@ export const StageContent: React.FC<StageContentProps> = React.memo(
     mode,
     selectedIdeaId,
     onSelectIdea,
+    userNameMap,
   }) {
     // Локальное состояние: открыт ли редактор и какие идеи отредактированы
     // оптимистично (пока серверное состояние не синхронизировалось)
@@ -221,6 +224,7 @@ export const StageContent: React.FC<StageContentProps> = React.memo(
                       mode={mode}
                       selectedIdeaId={selectedIdeaId}
                       onSelectIdea={onSelectIdea}
+                      userNameMap={userNameMap}
                     />
                   </div>
                 );
@@ -249,6 +253,7 @@ export const StageContent: React.FC<StageContentProps> = React.memo(
             mode={mode}
             selectedIdeaId={selectedIdeaId}
             onSelectIdea={onSelectIdea}
+            userNameMap={userNameMap}
           />
         )}
       </div>

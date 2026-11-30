@@ -11,10 +11,9 @@ export interface SessionConfig {
   votingDurationMin?: number;
   refinementDurationMin?: number;
   perStageDeadlines?: {
-    discussion?: string;
-    voting?: string;
-    refinement?: string;
-    final?: string;
+    discussion: string;
+    voting: string;
+    refinement: string;
   };
 }
 
@@ -132,13 +131,13 @@ export async function getSessionWithMembership(
         include: {
           ideas: {
             include: {
-              author: { select: { id: true, email: true } },
-              votes: { include: { user: { select: { id: true, email: true } } } },
-              comments: { include: { user: { select: { id: true, email: true } } } },
+              author: { select: { id: true, name: true, email: true } },
+              votes: { include: { user: { select: { id: true, name: true, email: true } } } },
+              comments: { include: { user: { select: { id: true, name: true, email: true } } } },
             },
           },
           members: {
-            include: { user: { select: { id: true, email: true } } },
+            include: { user: { select: { id: true, name: true, email: true } } },
           },
         },
       },

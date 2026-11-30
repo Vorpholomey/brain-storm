@@ -11,6 +11,24 @@
 | **ASYNC** | Асинхронный режим — участники работают в своём темпе. Вместо обратного отсчёта отображается блок дедлайнов [`DeadlinesBlock`](client/src/components/room/DeadlinesBlock.tsx:1) с абсолютными датами/времени для каждого этапа. При просрочке дедлайна появляется предупреждение, но участник может оставить поздний голос. |
 | **PERSONAL** | Личный режим — скрытие presence и голосов других участников. Доступен блок заметок [`NotesPanel`](client/src/components/room/NotesPanel.tsx:1) (сохраняется в localStorage). На каждой идее появляется кнопка «Выбрать» для отметки понравившихся идей. Организатор может выбрать финальную идею через `POST /ideas/:id/select`. |
 
+## UI Kit
+
+Фронтенд использует единую систему дизайн-токенов и набор компонентов (UI Kit).
+
+- **Дизайн-токены**: [`design-tokens.css`](client/src/styles/design-tokens.css:1) — CSS-переменные для цветов, радиусов, теней, типографики
+- **Tailwind конфиг**: [`tailwind.config.js`](client/tailwind.config.js:1) — маппинг токенов в Tailwind-классы
+- **UI Kit**: [`client/src/components/ui-kit/`](client/src/components/ui-kit/index.ts:1) — реэкспорт всех компонентов, галерея, документация
+- **Примитивы**: [`client/src/components/ui/`](client/src/components/ui/Button.tsx:1) — Button, Input, Card, Badge, Avatar, Dialog, Tabs и другие
+- **Правила**: [`.roo/rules-design-system/rules-disigner.md`](.roo/rules-design-system/rules-disigner.md:1)
+
+### Принципы
+
+- Все компоненты используют дизайн-токены (запрещён хардкод `#hex` и `p-[18px]`)
+- Семантические токены: `foreground`, `primary-foreground`, `muted-foreground`, `surface`, `border`, `input`
+- Поддержка тёмной темы (токены переопределяются в `.dark`)
+- `focus-visible: ring-2 ring-primary` на всех интерактивных элементах
+- Контраст текста ≥ 4.5:1
+
 ## Стек
 
 - **Node.js 20** + **TypeScript** (strict mode)
@@ -755,3 +773,26 @@ server: {
 | **DeadlinesBlock** | [`DeadlinesBlock.tsx`](client/src/components/room/DeadlinesBlock.tsx:1) | Блок дедлайнов для ASYNC-режима: отображает абсолютные даты/время для каждого этапа с иконками статуса (⏳ ожидание, ✅ завершён, 🕐 текущий). При просрочке — предупреждение с жёлтым бейджем. |
 | **NotesPanel** | [`NotesPanel.tsx`](client/src/components/room/NotesPanel.tsx:1) | Панель заметок для PERSONAL-режима: добавление/удаление заметок, сохранение в localStorage (ключ `storm-notes-{sessionId}`), иконка StickyNote. |
 | **CollectFromChatModal** | [`CollectFromChatModal.tsx`](client/src/components/room/CollectFromChatModal.tsx:1) | 3-шаговая модалка для структурирования идей из текста чата с помощью AI. Поддерживает удаление черновиков, клавиатурную навигацию (TrapFocus), aria-label. |
+
+## Changelog
+
+### 2026-11-30 — Исправление даты начала ASYNC сессии
+
+**Проблема:** При создании асинхронной сессии в блоке "Начало сессии" отображалась неверная дата (29.11.2026 13:45 вместо текущей даты и времени).
+
+**Причина:** Поля `startDate` и `startTime` отправлялись на бэкенд, но игнорировались. Бэкенд ожидал `perStageDeadlines` внутри `config`, но фронтенд не формировал это поле.
+
+**Решение:**
+
+- Добавлена функция `computePerStageDeadlines()` во фронтенде для вычисления абсолютных дедлайнов этапов
+- При создании ASYNC сессии дедлайны автоматически вычисляются на основе даты/времени начала и длительностей этапов
+- Дедлайны передаются в `config.perStageDeadlines`
+- Бэкенд валидирует и корректно обрабатывает эту структуру
+
+**Изменённые файлы:**
+
+- [`shared/types.ts`](shared/types.ts) — обновлён интерфейс `SessionConfig`
+- [`client/src/pages/CreateSessionWizard.tsx`](client/src/pages/CreateSessionWizard.tsx) — добавлена логика вычисления дедлайнов
+- [`client/src/api/sessions.ts`](client/src/api/sessions.ts) — удалены неиспользуемые поля из payload
+- [`server/src/routes/sessions.ts`](server/src/routes/sessions.ts) — добавлена валидация `perStageDeadlines`
+- [`server/src/services/sessionService.ts`](server/src/services/sessionService.ts) — синхронизация типов

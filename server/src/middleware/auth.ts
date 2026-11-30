@@ -6,7 +6,7 @@ const logger = createLogger({ module: 'auth-middleware' });
 
 declare module 'fastify' {
   interface FastifyRequest {
-    user?: { userId: string };
+    user?: { userId: string; name?: string };
   }
 }
 
@@ -35,7 +35,7 @@ export async function authMiddleware(request: FastifyRequest) {
 
   try {
     const payload = verifyAccessToken(token);
-    request.user = { userId: payload.userId };
+    request.user = { userId: payload.userId, name: payload.name };
     logger.debug(
       { userId: payload.userId, url: request.url },
       'Token verified successfully'

@@ -1,5 +1,6 @@
 export interface User {
   id: string;
+  name: string;
   email: string;
   createdAt: string;
 }
@@ -11,10 +12,9 @@ export interface SessionConfig {
   votingDurationMin?: number;
   refinementDurationMin?: number;
   perStageDeadlines?: {
-    discussion?: string;
-    voting?: string;
-    refinement?: string;
-    final?: string;
+    discussion: string;
+    voting: string;
+    refinement: string;
   };
 }
 

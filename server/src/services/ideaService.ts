@@ -82,7 +82,7 @@ export async function createIdea(
       status: 'DISCUSSION',
     },
     include: {
-      author: { select: { id: true, email: true } },
+      author: { select: { id: true, name: true, email: true } },
     },
   });
 
@@ -115,7 +115,7 @@ export async function updateIdea(
       ...(data.content !== undefined && { content: data.content }),
     },
     include: {
-      author: { select: { id: true, email: true } },
+      author: { select: { id: true, name: true, email: true } },
     },
   });
 
@@ -183,7 +183,7 @@ export async function selectIdea(id: string, orgId: string) {
       status: 'SELECTED',
     },
     include: {
-      author: { select: { id: true, email: true } },
+      author: { select: { id: true, name: true, email: true } },
     },
   });
 
@@ -206,7 +206,7 @@ export async function addComment(ideaId: string, authorId: string, text: string)
       text,
     },
     include: {
-      user: { select: { id: true, email: true } },
+      user: { select: { id: true, name: true, email: true } },
     },
   });
 
@@ -233,9 +233,9 @@ export async function getIdeaWithComments(id: string) {
   const idea = await prisma.idea.findUnique({
     where: { id },
     include: {
-      author: { select: { id: true, email: true } },
+      author: { select: { id: true, name: true, email: true } },
       comments: {
-        include: { user: { select: { id: true, email: true } } },
+        include: { user: { select: { id: true, name: true, email: true } } },
         orderBy: { createdAt: 'asc' },
       },
     },
@@ -252,13 +252,13 @@ export async function getIdeasForSession(sessionId: string) {
   const ideas = await prisma.idea.findMany({
     where: { sessionId },
     include: {
-      author: { select: { id: true, email: true } },
+      author: { select: { id: true, name: true, email: true } },
       comments: {
-        include: { user: { select: { id: true, email: true } } },
+        include: { user: { select: { id: true, name: true, email: true } } },
         orderBy: { createdAt: 'asc' },
       },
       votes: {
-        include: { user: { select: { id: true, email: true } } },
+        include: { user: { select: { id: true, name: true, email: true } } },
       },
     },
     orderBy: { createdAt: 'desc' },

@@ -49,6 +49,7 @@ interface RoomHeaderProps {
   stageDeadline: string | null;
   serverOffset: number;
   onlineUsers: string[];
+  userNameMap?: Record<string, string>;
   isOrganizer: boolean;
   mode?: SessionMode;
   onStageChange?: (newStage: SessionStage) => void;
@@ -122,19 +123,21 @@ const TimerDisplay: React.FC<TimerDisplayProps> = ({ stageDeadline, serverOffset
 };
 
 interface OnlineUsersDisplayProps {
-  onlineUsers: string[];
+  onlineUserIds: string[];
+  userNameMap?: Record<string, string>;
 }
 
-const OnlineUsersDisplay: React.FC<OnlineUsersDisplayProps> = ({ onlineUsers }) => {
-  const avatarItems = onlineUsers.map((uid) => ({
+const OnlineUsersDisplay: React.FC<OnlineUsersDisplayProps> = ({ onlineUserIds, userNameMap }) => {
+  const uniqueUserIds = Array.from(new Set(onlineUserIds));
+  const avatarItems = uniqueUserIds.map((uid) => ({
     userId: uid,
-    name: uid,
+    name: userNameMap?.[uid] ?? uid,
   }));
 
   return (
     <div className="flex items-center gap-2">
       <AvatarGroup avatars={avatarItems} max={4} />
-      <span className="text-xs text-neutral-500">{onlineUsers.length} онлайн</span>
+      <span className="text-xs text-neutral-500">{uniqueUserIds.length} онлайн</span>
     </div>
   );
 };
@@ -279,6 +282,7 @@ export const RoomHeader: React.FC<RoomHeaderProps> = ({
   stageDeadline,
   serverOffset,
   onlineUsers,
+  userNameMap,
   isOrganizer,
   mode,
   onStageChange,
@@ -330,7 +334,7 @@ export const RoomHeader: React.FC<RoomHeaderProps> = ({
               ) : (
                 <TimerDisplay stageDeadline={stageDeadline} serverOffset={serverOffset} />
               )}
-              <OnlineUsersDisplay onlineUsers={onlineUsers} />
+              <OnlineUsersDisplay onlineUserIds={onlineUsers} userNameMap={userNameMap} />
               <Button
                 variant="ghost"
                 size="sm"

@@ -23,6 +23,11 @@ const createSessionSchema = z.object({
     discussionDurationMin: z.number().int().positive(),
     votingDurationMin: z.number().int().positive(),
     refinementDurationMin: z.number().int().positive(),
+    perStageDeadlines: z.object({
+      discussion: z.string(),
+      voting: z.string(),
+      refinement: z.string(),
+    }).optional(),
   }),
 });
 
@@ -266,12 +271,12 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
               content: idea.content,
               status: idea.status,
               authorId: idea.authorId,
-              author: idea.author ? { id: idea.author.id, email: idea.author.email } : undefined,
+              author: idea.author ? { id: idea.author.id, name: idea.author.name, email: idea.author.email } : undefined,
               createdAt: idea.createdAt.toISOString(),
               votes: (idea.votes || []).map((v: any) => ({
                 id: v.id,
                 userId: v.userId,
-                user: v.user ? { id: v.user.id, email: v.user.email } : undefined,
+                user: v.user ? { id: v.user.id, name: v.user.name, email: v.user.email } : undefined,
                 createdAt: v.createdAt.toISOString(),
               })),
             };
@@ -280,7 +285,7 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
           members: result.members.map((m: any) => ({
             id: m.id,
             userId: m.userId,
-            user: m.user ? { id: m.user.id, email: m.user.email } : undefined,
+            user: m.user ? { id: m.user.id, name: m.user.name, email: m.user.email } : undefined,
             role: m.role,
             joinedAt: m.joinedAt.toISOString(),
           })),
@@ -359,7 +364,7 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
             sessionId: idea.sessionId,
             authorId: idea.authorId,
             author: idea.author
-              ? { id: idea.author.id, email: idea.author.email }
+              ? { id: idea.author.id, name: idea.author.name, email: idea.author.email }
               : undefined,
             title: idea.title,
             content: idea.content,
@@ -369,14 +374,14 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
               id: v.id,
               ideaId: v.ideaId,
               userId: v.userId,
-              user: v.user ? { id: v.user.id, email: v.user.email } : undefined,
+              user: v.user ? { id: v.user.id, name: v.user.name, email: v.user.email } : undefined,
               createdAt: v.createdAt.toISOString(),
             })),
             comments: idea.comments.map((c: any) => ({
               id: c.id,
               text: c.text,
               userId: c.userId,
-              user: c.user ? { id: c.user.id, email: c.user.email } : undefined,
+              user: c.user ? { id: c.user.id, name: c.user.name, email: c.user.email } : undefined,
               createdAt: c.createdAt.toISOString(),
             })),
           })),
@@ -384,7 +389,7 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
             id: m.id,
             sessionId: m.sessionId,
             userId: m.userId,
-            user: { id: m.user.id, email: m.user.email },
+            user: { id: m.user.id, name: m.user.name, email: m.user.email },
             role: m.role,
             joinedAt: m.joinedAt.toISOString(),
           })),
