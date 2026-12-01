@@ -68,6 +68,15 @@ const registerBodySchema = {
   required: ['name', 'email', 'password'],
 };
 
+const loginBodySchema = {
+  type: 'object' as const,
+  properties: {
+    email: { type: 'string', format: 'email', description: 'Email address' },
+    password: { type: 'string', minLength: 8, description: 'Password (min 8 characters)' },
+  },
+  required: ['email', 'password'],
+};
+
 export async function registerAuthRoutes(fastify: FastifyInstance) {
   await fastify.register(async (router) => {
 
@@ -155,7 +164,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance) {
           tags: ['Authentication'],
           summary: 'Вход в систему',
           description: 'Аутентифицирует пользователя по email и паролю. Устанавливает JWT токены в cookies.',
-          body: registerBodySchema,
+          body: loginBodySchema,
           response: {
             200: {
               ...loginResponseSchema,
