@@ -17,8 +17,6 @@ services:
       POSTGRES_DB: "${POSTGRES_DB:-brain_storm}"
       POSTGRES_USER: "${POSTGRES_USER:-brain_storm_user}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-brain_storm_password}"
-    ports:
-      - "${POSTGRES_PORT_HOST:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
