@@ -220,13 +220,13 @@ export function CollectFromChatModal({
       {/* Modal Card — fullscreen on mobile, centered on desktop */}
       <div
         ref={modalRef}
-        className="relative w-full sm:max-w-2xl bg-white sm:rounded-lg shadow-2xl flex flex-col h-full sm:max-h-[90vh] overflow-hidden sm:my-0"
+        className="relative w-full sm:max-w-2xl bg-surface sm:rounded-lg shadow-modal flex flex-col h-full sm:max-h-96 overflow-hidden sm:my-0"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-neutral-200">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-border">
           <h2
             id="chat-modal-title"
-            className="text-base sm:text-lg font-semibold text-neutral-800"
+            className="text-base sm:text-lg font-semibold text-foreground"
           >
             {step === 'input' && 'Структурировать из чата'}
             {step === 'preview' && 'Проверить идеи'}
@@ -235,7 +235,7 @@ export function CollectFromChatModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-md text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100 transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+            className="p-1 rounded-md text-muted-foreground hover:text-muted-foreground hover:bg-secondary transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
             aria-label="Закрыть модальное окно"
           >
             <X size={20} aria-hidden="true" />
@@ -247,7 +247,7 @@ export function CollectFromChatModal({
           {/* ===== Step 1: Input ===== */}
           {step === 'input' && (
             <div className="space-y-4">
-              <p className="text-sm text-neutral-500">
+              <p className="text-sm text-muted-foreground">
                 Вставьте текст чата или обсуждения — AI выделит идеи
               </p>
               <textarea
@@ -255,7 +255,7 @@ export function CollectFromChatModal({
                 value={chatText}
                 onChange={(e) => setChatText(e.target.value)}
                 placeholder="Пример:&#10;— Давай сделаем тёмную тему&#10;— А может добавить голосовое управление?&#10;— Нужно улучшить поиск..."
-                className="w-full h-64 rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-800 placeholder:text-neutral-400 transition-colors focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 resize-y"
+                className="w-full h-64 rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 resize-y"
                 disabled={structuring}
               />
               {error && (
@@ -279,7 +279,7 @@ export function CollectFromChatModal({
           {/* ===== Step 2: Preview ===== */}
           {step === 'preview' && (
             <div className="space-y-4">
-              <p className="text-sm text-neutral-500">
+              <p className="text-sm text-muted-foreground">
                 Найдено {drafts.length}{' '}
                 {drafts.length === 1
                   ? 'идею'
@@ -289,7 +289,7 @@ export function CollectFromChatModal({
                 . Отредактируйте или удалите лишнее, затем опубликуйте.
               </p>
               {drafts.length === 0 ? (
-                <p className="text-sm text-neutral-500 text-center py-8">
+                <p className="text-sm text-muted-foreground text-center py-8">
                   Все идеи удалены. Вернитесь и попробуйте другой текст.
                 </p>
               ) : (
@@ -304,14 +304,14 @@ export function CollectFromChatModal({
                             onChange={(e) =>
                               updateDraft(draft.id, 'title', e.target.value)
                             }
-                            className="flex-1 rounded-md border border-neutral-200 bg-white px-2 py-1 text-sm font-medium text-neutral-800 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                            className="flex-1 rounded-md border border-border bg-surface px-2 py-1 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                             placeholder="Заголовок идеи"
                           />
                           <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => removeDraft(draft.id)}
-                            className="text-neutral-400 hover:text-danger hover:bg-red-50 shrink-0"
+                            className="text-muted-foreground hover:text-danger hover:bg-danger-soft shrink-0"
                             title="Удалить идею"
                             aria-label={`Удалить идею "${draft.title}"`}
                           >
@@ -327,7 +327,7 @@ export function CollectFromChatModal({
                               e.target.value,
                             )
                           }
-                          className="w-full rounded-md border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-700 resize-y min-h-[60px] focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                          className="w-full rounded-md border border-border bg-surface px-2 py-1 text-sm text-foreground resize-y min-h-16 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                           placeholder="Описание идеи..."
                           rows={2}
                         />
@@ -371,14 +371,14 @@ export function CollectFromChatModal({
           {/* ===== Step 3: Success ===== */}
           {step === 'success' && (
             <div className="flex flex-col items-center justify-center py-10 text-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-success-soft flex items-center justify-center">
                 <CheckCircle size={32} className="text-success" />
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-neutral-800">
+                <h3 className="text-lg font-semibold text-foreground">
                   Идеи успешно добавлены
                 </h3>
-                <p className="text-sm text-neutral-500 mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   {drafts.length}{' '}
                   {drafts.length === 1
                     ? 'идея'
@@ -394,7 +394,7 @@ export function CollectFromChatModal({
 
         {/* Footer — Close button on success step */}
         {step === 'success' && (
-          <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-neutral-200 flex justify-end">
+          <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-border flex justify-end">
             <Button onClick={onClose}>Закрыть</Button>
           </div>
         )}

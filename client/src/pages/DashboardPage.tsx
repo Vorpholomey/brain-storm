@@ -85,14 +85,14 @@ export const DashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-surface-hover">
       {/* Шапка */}
-      <header className="bg-white border-b border-neutral-200 px-6 py-4">
+      <header className="bg-surface border-b border-border px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-neutral-900">Мои сессии</h1>
+          <h1 className="text-xl font-semibold text-foreground">Мои сессии</h1>
           <div className="flex items-center gap-3">
             {user && (
-              <span className="text-sm text-neutral-500">{user.name || user.email}</span>
+              <span className="text-sm text-muted-foreground">{user.name || user.email}</span>
             )}
             <Button variant="ghost" size="sm" onClick={handleLogout}>
               Выйти
@@ -105,15 +105,15 @@ export const DashboardPage: React.FC = () => {
       <main className="max-w-6xl mx-auto px-6 py-6">
         {/* Табы и кнопка создания */}
         <div className="flex items-center justify-between mb-6">
-          <div className="flex gap-1 bg-neutral-100 rounded-md p-1">
+          <div className="flex gap-2 bg-secondary rounded-md p-1">
             {(Object.keys(tabLabels) as FilterTab[]).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-3 py-1.5 text-sm font-medium rounded-sm transition-colors ${
+                className={`px-3 py-1 text-sm font-medium rounded-sm transition-colors ${
                   activeTab === tab
-                    ? 'bg-white text-neutral-900 shadow-card'
-                    : 'text-neutral-600 hover:text-neutral-800'
+                    ? 'bg-surface text-foreground shadow-card'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {tabLabels[tab]}
@@ -132,11 +132,11 @@ export const DashboardPage: React.FC = () => {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="rounded-md border border-neutral-200 bg-white px-4 py-3 animate-pulse"
+                className="rounded-md border border-border bg-surface px-4 py-3 animate-pulse"
               >
-                <div className="h-4 bg-neutral-100 rounded-sm w-3/4 mb-2" />
-                <div className="h-3 bg-neutral-100 rounded-sm w-1/2 mb-3" />
-                <div className="h-3 bg-neutral-100 rounded-sm w-full" />
+                <div className="h-4 bg-secondary rounded-sm w-3/4 mb-2" />
+                <div className="h-3 bg-secondary rounded-sm w-1/2 mb-3" />
+                <div className="h-3 bg-secondary rounded-sm w-full" />
               </div>
             ))}
           </div>
@@ -145,7 +145,7 @@ export const DashboardPage: React.FC = () => {
         {/* Состояние ошибки */}
         {error && !loading && (
           <div className="text-center py-12">
-            <p className="text-neutral-600 mb-3">{error}</p>
+            <p className="text-muted-foreground mb-3">{error}</p>
             <Button variant="secondary" onClick={loadSessions}>
               Повторить
             </Button>
@@ -155,15 +155,15 @@ export const DashboardPage: React.FC = () => {
         {/* Пустое состояние */}
         {!loading && !error && filteredSessions.length === 0 && (
           <div className="text-center py-16">
-            <Lightbulb size={48} className="mx-auto text-neutral-300 mb-4" />
-            <p className="text-neutral-600 mb-1">
+            <Lightbulb size={48} className="mx-auto text-muted-foreground mb-4" />
+            <p className="text-muted-foreground mb-1">
               {activeTab === 'ACTIVE'
                 ? 'Нет активных сессий'
                 : activeTab === 'COMPLETED'
                 ? 'Нет завершённых сессий'
                 : 'Нет черновиков'}
             </p>
-            <p className="text-sm text-neutral-400 mb-4">
+            <p className="text-sm text-muted-foreground mb-4">
               {activeTab === 'ACTIVE'
                 ? 'Создайте новую сессию, чтобы начать мозговой штурм'
                 : 'Созданные сессии появятся здесь'}

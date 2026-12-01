@@ -98,7 +98,7 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ sessionId }) => {
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Добавить заметку…"
-            className="w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-800 placeholder:text-neutral-400 transition-colors focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           />
           <Button
             variant="primary"
@@ -113,9 +113,9 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ sessionId }) => {
         </div>
 
         {/* Notes list */}
-        <div className="flex flex-col gap-2 max-h-64 overflow-y-auto">
+        <div className="flex flex-col gap-2 max-h-60 overflow-y-auto">
           {notes.length === 0 && (
-            <div className="flex flex-col items-center gap-2 py-6 text-neutral-500">
+            <div className="flex flex-col items-center gap-2 py-6 text-muted-foreground">
               <StickyNote size={24} aria-hidden="true" />
               <span className="text-xs">Заметок пока нет</span>
             </div>
@@ -123,16 +123,16 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ sessionId }) => {
           {notes.map((note) => (
             <div
               key={note.id}
-              className="group flex items-start justify-between gap-2 p-2 rounded-md bg-neutral-50 hover:bg-neutral-100 transition-colors"
+              className="group flex items-start justify-between gap-2 p-2 rounded-md bg-surface-hover hover:bg-secondary transition-colors"
             >
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-neutral-700 break-words">{note.text}</p>
-                <span className="text-xs text-neutral-400">{formatDate(note.createdAt)}</span>
+                <p className="text-sm text-foreground break-words">{note.text}</p>
+                <span className="text-xs text-muted-foreground">{formatDate(note.createdAt)}</span>
               </div>
               <button
                 type="button"
                 onClick={() => handleRemove(note.id)}
-                className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 text-neutral-400 hover:text-danger transition-all focus:outline-none focus:ring-2 focus:ring-primary rounded"
+                className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 text-muted-foreground hover:text-danger transition-all focus:outline-none focus:ring-2 focus:ring-primary rounded"
                 title="Удалить заметку"
                 aria-label={`Удалить заметку "${note.text}"`}
               >

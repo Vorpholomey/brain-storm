@@ -48,7 +48,7 @@ function formatRelativeTime(dateString: string): string {
 function showToast(message: string, type: 'success' | 'error' = 'error') {
   const toast = document.createElement('div');
   const bgClass = type === 'success' ? 'bg-success' : 'bg-danger';
-  toast.className = `fixed bottom-4 right-4 z-50 ${bgClass} text-white text-sm px-4 py-2 rounded-md shadow-card`;
+  toast.className = `fixed bottom-4 right-4 z-50 ${bgClass} text-primary-foreground text-sm px-4 py-2 rounded-md shadow-card`;
   toast.textContent = message;
   document.body.appendChild(toast);
   setTimeout(() => toast.remove(), 3000);
@@ -87,14 +87,14 @@ const CommentRow: React.FC<CommentRowProps> = React.memo(function CommentRow({
       {/* Контент */}
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline gap-2">
-          <span className="text-sm font-medium text-neutral-700">
+          <span className="text-sm font-medium text-foreground">
             {comment.authorName}
           </span>
-          <span className="text-xs text-neutral-500">
+          <span className="text-xs text-muted-foreground">
             {formatRelativeTime(comment.createdAt)}
           </span>
         </div>
-        <p className="text-sm text-neutral-600 whitespace-pre-wrap break-words">
+        <p className="text-sm text-muted-foreground whitespace-pre-wrap break-words">
           {comment.text}
         </p>
       </div>
@@ -185,12 +185,12 @@ export const CommentsThread: React.FC<CommentsThreadProps> = React.memo(function
   const canSend = text.trim().length > 0 && remaining >= 0;
 
   return (
-    <div className="border-t border-neutral-200">
+    <div className="border-t border-border">
       {/* Кнопка раскрытия */}
       <button
         type="button"
         onClick={toggleOpen}
-        className="w-full flex items-center justify-between px-4 py-2.5 text-sm text-neutral-500 hover:text-neutral-700 hover:bg-neutral-50 transition-colors"
+        className="w-full flex items-center justify-between px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-surface-hover transition-colors"
         aria-expanded={isOpen}
       >
         <span className="font-medium">
@@ -206,14 +206,14 @@ export const CommentsThread: React.FC<CommentsThreadProps> = React.memo(function
       {/* Контент аккордеона */}
       <div
         className={`overflow-hidden transition-all duration-200 ease-in-out ${
-          isOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
+          isOpen ? 'max-h-72 opacity-100' : 'max-h-0 opacity-0'
         }`}
       >
         <div className="px-4 pb-4">
           {/* Список комментариев */}
           <div className="flex flex-col gap-3 mb-4 max-h-60 overflow-y-auto pr-1">
             {localComments.length === 0 ? (
-              <p className="text-sm text-neutral-400 text-center py-4">
+              <p className="text-sm text-muted-foreground text-center py-4">
                 Пока нет комментариев
               </p>
             ) : (
@@ -238,14 +238,14 @@ export const CommentsThread: React.FC<CommentsThreadProps> = React.memo(function
                 placeholder="Написать комментарий…"
                 rows={2}
                 maxLength={MAX_COMMENT_LENGTH + 50}
-                className="w-full rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-800 placeholder:text-neutral-400 resize-none transition-colors focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="w-full rounded-md border border-border bg-surface-hover px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground resize-none transition-colors focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               />
             </div>
 
             <div className="flex items-center justify-between">
               <span
                 className={`text-xs ${
-                  remaining < 100 ? 'text-danger' : 'text-neutral-400'
+                  remaining < 100 ? 'text-danger' : 'text-muted-foreground'
                 }`}
               >
                 {remaining} симв.

@@ -94,7 +94,7 @@ export const IdeaFeed: React.FC<IdeaFeedProps> = React.memo(function IdeaFeed({
             <TabsTrigger
               key={key}
               value={key}
-              className="flex items-center gap-1.5 data-[state=active]:bg-background data-[state=active]:text-foreground"
+              className="flex items-center gap-1 data-[state=active]:bg-background data-[state=active]:text-foreground"
             >
               <Icon className="w-4 h-4" aria-hidden="true" />
               {label}
@@ -136,7 +136,7 @@ export const IdeaFeed: React.FC<IdeaFeedProps> = React.memo(function IdeaFeed({
           ) : (
             /* ——— Empty state ——— */
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <div className="flex items-center justify-center w-16 h-16 mb-4 bg-muted rounded-md">
+              <div className="flex items-center justify-center w-12 h-12 mb-4 bg-muted rounded-md">
                 <Lightbulb className="w-8 h-8 text-muted-foreground" aria-hidden="true" />
               </div>
               <h3 className="text-lg font-semibold text-foreground mb-1">

@@ -27,7 +27,7 @@ const statusLabels: Record<SessionStatus, string> = {
 };
 
 const modeBadgeColors: Record<SessionMode, string> = {
-  QUICK: 'bg-neutral-100 text-neutral-700',
+  QUICK: 'bg-secondary text-foreground',
   TEAM: 'bg-primary-soft text-primary',
   ASYNC: 'bg-warning-soft text-warning',
   PERSONAL: 'bg-success-soft text-success',
@@ -79,14 +79,14 @@ export const SessionCard: React.FC<SessionCardProps> = ({
       <div className="flex flex-col h-full">
         {/* Заголовок и бейджи */}
         <div className="mb-3">
-          <h3 className="text-base font-medium text-neutral-900 mb-2 line-clamp-2">
+          <h3 className="text-base font-medium text-foreground mb-2 line-clamp-2">
             {topic}
           </h3>
           <div className="flex flex-wrap gap-1 mb-2">
             <span className={`inline-flex items-center rounded-sm px-2 py-1 text-xs font-medium ${modeBadgeColors[mode]}`}>
               {modeLabels[mode]}
             </span>
-            <span className="inline-flex items-center rounded-sm px-2 py-1 text-xs font-medium bg-neutral-100 text-neutral-600">
+            <span className="inline-flex items-center rounded-sm px-2 py-1 text-xs font-medium bg-secondary text-muted-foreground">
               {statusLabels[status]}
             </span>
           </div>
@@ -96,12 +96,12 @@ export const SessionCard: React.FC<SessionCardProps> = ({
         <div className="flex-1 mb-3">
           {status === 'ACTIVE' && (
             <div className="space-y-1">
-              <div className="flex items-center gap-1 text-sm text-neutral-600">
+              <div className="flex items-center gap-1 text-sm text-muted-foreground">
                 <Badge variant={stageBadgeMap[currentStage]}>
                   {stageLabels[currentStage]}
                 </Badge>
               </div>
-              <div className="flex items-center gap-1 text-sm text-neutral-500">
+              <div className="flex items-center gap-1 text-sm text-muted-foreground">
                 <Users size={14} />
                 <span>{onlineCount} онлайн</span>
               </div>
@@ -109,16 +109,16 @@ export const SessionCard: React.FC<SessionCardProps> = ({
           )}
 
           {status === 'COMPLETED' && topIdea && (
-            <div className="text-sm text-neutral-600">
-              <p className="font-medium text-neutral-700 mb-1">Лучшая идея:</p>
+            <div className="text-sm text-muted-foreground">
+              <p className="font-medium text-foreground mb-1">Лучшая идея:</p>
               <p className="italic line-clamp-2">"{topIdea.title}"</p>
-              <p className="text-neutral-500 mt-1">{topIdea.votesCount} голосов</p>
+              <p className="text-muted-foreground mt-1">{topIdea.votesCount} голосов</p>
             </div>
           )}
         </div>
 
         {/* Действия */}
-        <div className="flex gap-1 pt-3 border-t border-neutral-200">
+        <div className="flex gap-2 pt-3 border-t border-border">
           <Button
             variant="primary"
             size="sm"

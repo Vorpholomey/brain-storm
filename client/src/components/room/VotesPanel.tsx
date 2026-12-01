@@ -30,16 +30,16 @@ export const VotesPanel: React.FC<VotesPanelProps> = React.memo(function VotesPa
     <Card title="Ваши голоса">
       <div className="flex flex-col items-center gap-3">
         {/* Счётчик */}
-        <div className="flex items-center gap-2 text-sm text-neutral-600" aria-live="polite" aria-atomic="true">
-          <Vote size={16} className="text-neutral-400" aria-hidden="true" />
+        <div className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite" aria-atomic="true">
+          <Vote size={16} className="text-muted-foreground" aria-hidden="true" />
           <span>
-            Осталось <span className="font-semibold text-neutral-800">{votesRemaining}</span>{' '}
-            из <span className="font-semibold text-neutral-800">{votesTotal}</span>
+            Осталось <span className="font-semibold text-foreground">{votesRemaining}</span>{' '}
+            из <span className="font-semibold text-foreground">{votesTotal}</span>
           </span>
         </div>
 
         {/* Индикатор точек */}
-        <div className="flex items-center gap-1.5" role="progressbar" aria-valuenow={votesRemaining} aria-valuemin={0} aria-valuemax={votesTotal} aria-label={`Осталось ${votesRemaining} из ${votesTotal} голосов`}>
+        <div className="flex items-center gap-1" role="progressbar" aria-valuenow={votesRemaining} aria-valuemin={0} aria-valuemax={votesTotal} aria-label={`Осталось ${votesRemaining} из ${votesTotal} голосов`}>
           {Array.from({ length: votesTotal }, (_, i) => {
             const isUsed = i < used;
             return (
@@ -49,8 +49,8 @@ export const VotesPanel: React.FC<VotesPanelProps> = React.memo(function VotesPa
                   isUsed
                     ? 'bg-primary border-primary'
                     : isEmpty
-                      ? 'bg-neutral-200 border-neutral-300'
-                      : 'bg-white border-neutral-300'
+                      ? 'bg-secondary border-border'
+                      : 'bg-surface border-border'
                 }`}
                 aria-hidden="true"
               />
@@ -60,7 +60,7 @@ export const VotesPanel: React.FC<VotesPanelProps> = React.memo(function VotesPa
 
         {/* Подсказка при исчерпании */}
         {isEmpty && (
-          <p className="text-xs text-neutral-500">Голосы закончились</p>
+          <p className="text-xs text-muted-foreground">Голосы закончились</p>
         )}
       </div>
     </Card>

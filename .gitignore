@@ -73,6 +73,7 @@ server/prisma/generated/
 # Coverage отчёты
 coverage/
 .nyc_output/
+*report*.md
 
 # -------------------
 # 6.Tmp/Кэш

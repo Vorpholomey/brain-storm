@@ -33,7 +33,7 @@ const MEDALS: Record<number, string> = {
 function positionBadge(index: number): React.ReactNode {
   if (index in MEDALS) return <span aria-hidden="true">{MEDALS[index]}</span>;
   return (
-    <span className="inline-flex items-center justify-center w-6 h-6 text-xs font-bold rounded-full bg-neutral-100 text-neutral-600">
+    <span className="inline-flex items-center justify-center w-6 h-6 text-xs font-bold rounded-full bg-secondary text-muted-foreground">
       {index + 1}
     </span>
   );
@@ -65,8 +65,8 @@ export const LeadersPanel: React.FC<LeadersPanelProps> = React.memo(function Lea
     return (
       <Card title="Топ идей">
         <div className="flex flex-col items-center justify-center py-6 text-center">
-          <TrendingUp size={24} className="text-neutral-300 mb-2" aria-hidden="true" />
-          <p className="text-sm text-neutral-500">Пока нет идей</p>
+          <TrendingUp size={24} className="text-muted-foreground mb-2" aria-hidden="true" />
+          <p className="text-sm text-muted-foreground">Пока нет идей</p>
         </div>
       </Card>
     );
@@ -80,7 +80,7 @@ export const LeadersPanel: React.FC<LeadersPanelProps> = React.memo(function Lea
             <button
               type="button"
               onClick={() => handleIdeaClick(idea.id)}
-              className="w-full flex items-center gap-3 px-2 py-2 rounded-md text-left transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+              className="w-full flex items-center gap-3 px-2 py-2 rounded-md text-left transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               aria-label={`Идея "${idea.title}", ${idea.votesCount} голосов`}
             >
               {/* Позиция */}
@@ -90,18 +90,18 @@ export const LeadersPanel: React.FC<LeadersPanelProps> = React.memo(function Lea
 
               {/* Информация об идее */}
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-neutral-800 truncate">
+                <p className="text-sm font-medium text-foreground truncate">
                   {idea.title}
                 </p>
                 {idea.authorName && (
-                  <p className="text-xs text-neutral-500 truncate">
+                  <p className="text-xs text-muted-foreground truncate">
                     {idea.authorName}
                   </p>
                 )}
               </div>
 
               {/* Количество голосов */}
-              <span className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+              <span className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-primary bg-primary/10 px-2 py-1 rounded-full">
                 {idea.votesCount}
               </span>
             </button>

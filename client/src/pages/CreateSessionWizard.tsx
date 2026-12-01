@@ -224,20 +224,20 @@ export const CreateSessionWizard: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-surface-hover">
       {/* Шапка */}
-      <header className="bg-white border-b border-neutral-200 px-6 py-4">
+      <header className="bg-surface border-b border-border px-6 py-4">
         <div className="max-w-3xl mx-auto relative">
           <button
             type="button"
             onClick={handleCancel}
-            className="flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-800 transition-colors mb-4"
+            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4"
           >
             <ArrowLeft size={14} />
             Назад к дашборду
           </button>
 
-          <h1 className="text-xl font-semibold text-neutral-900 mb-4">
+          <h1 className="text-xl font-semibold text-foreground mb-4">
             Создать сессию
           </h1>
 
@@ -252,24 +252,24 @@ export const CreateSessionWizard: React.FC = () => {
                     <div
                       className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
                         isCompleted
-                          ? 'bg-success text-white'
+                          ? 'bg-success text-primary-foreground'
                           : isCurrent
-                          ? 'bg-primary text-white'
-                          : 'bg-neutral-200 text-neutral-500'
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-secondary text-muted-foreground'
                       }`}
                     >
                       {isCompleted ? <Check size={14} /> : index + 1}
                     </div>
                     <span
                       className={`text-sm font-medium hidden sm:block ${
-                        isCurrent ? 'text-neutral-900' : 'text-neutral-500'
+                        isCurrent ? 'text-foreground' : 'text-muted-foreground'
                       }`}
                     >
                       {title}
                     </span>
                   </div>
                   {index < stepTitles.length - 1 && (
-                    <div className={`flex-1 h-0.5 rounded ${index < currentStep ? 'bg-success' : 'bg-neutral-200'}`} />
+                    <div className={`flex-1 h-1 rounded ${index < currentStep ? 'bg-success' : 'bg-secondary'}`} />
                   )}
                 </React.Fragment>
               );
@@ -278,7 +278,7 @@ export const CreateSessionWizard: React.FC = () => {
 
           {/* Индикатор сохранения */}
           {saving && (
-            <p className="text-xs text-neutral-400 absolute right-0 top-0">Сохранение черновика...</p>
+            <p className="text-xs text-muted-foreground absolute right-0 top-0">Сохранение черновика...</p>
           )}
         </div>
       </header>
@@ -347,7 +347,7 @@ export const CreateSessionWizard: React.FC = () => {
         )}
 
         {/* Навигация */}
-        <div className="flex items-center justify-between mt-8 pt-6 border-t border-neutral-200">
+        <div className="flex items-center justify-between mt-8 pt-6 border-t border-border">
           <div>
             {currentStep > 0 && (
               <Button variant="secondary" onClick={handleBack}>

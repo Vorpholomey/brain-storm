@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   padding: 2rem 1rem;
-  background: linear-gradient(135deg, var(--neutral-50) 0%, var(--neutral-200) 100%);
+  background: linear-gradient(135deg, hsl(var(--neutral-50)) 0%, hsl(var(--neutral-200)) 100%);
 }
 
 .auth__card {
@@ -16,7 +16,7 @@
   font-size: 1.5rem;
   font-weight: 700;
   text-align: center;
-  color: var(--foreground);
+  color: hsl(var(--foreground));
   margin-bottom: 1.5rem;
 }
 
@@ -33,9 +33,9 @@
 }
 
 .auth__error {
-  background: var(--danger-soft);
-  border: 1px solid var(--danger);
-  color: var(--danger);
+  background: hsl(var(--danger-soft));
+  border: 1px solid hsl(var(--danger));
+  color: hsl(var(--danger));
   padding: 0.75rem 1rem;
   border-radius: var(--radius-sm);
   font-size: 0.875rem;

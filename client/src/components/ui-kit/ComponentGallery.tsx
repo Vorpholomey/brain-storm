@@ -65,6 +65,7 @@ const SECTION_NAV = [
   { id: 'session-timer', label: 'SessionTimer' },
   { id: 'next-steps', label: 'NextStepsChecklist' },
   { id: 'vote-stepper', label: 'VoteStepper' },
+  { id: 'standards', label: 'Стандарты вёрстки' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -568,7 +569,185 @@ const VoteStepperDemo: React.FC = () => {
 };
 
 // ---------------------------------------------------------------------------
-// БЛОК 15: Основной компонент галереи
+// БЛОК 15: Стандарты вёрстки — spacing, colors, typography, radii, shadows, rules
+// ---------------------------------------------------------------------------
+
+const SPACING_SCALE: { unit: string; px: number; className: string }[] = [
+  { unit: '1', px: 4, className: 'p-1' },
+  { unit: '2', px: 8, className: 'p-2' },
+  { unit: '3', px: 12, className: 'p-3' },
+  { unit: '4', px: 16, className: 'p-4' },
+  { unit: '5', px: 20, className: 'p-5' },
+  { unit: '6', px: 24, className: 'p-6' },
+  { unit: '8', px: 32, className: 'p-8' },
+  { unit: '10', px: 40, className: 'p-10' },
+  { unit: '12', px: 48, className: 'p-12' },
+];
+
+const COLOR_TOKENS: { name: string; hex: string; className: string }[] = [
+  { name: 'foreground', hex: '#111827', className: 'bg-foreground' },
+  { name: 'muted-foreground', hex: '#6B7280', className: 'bg-muted-foreground' },
+  { name: 'surface', hex: '#FFFFFF', className: 'bg-surface' },
+  { name: 'secondary', hex: '#F3F4F6', className: 'bg-secondary' },
+  { name: 'surface-hover', hex: '#F9FAFB', className: 'bg-surface-hover' },
+  { name: 'border', hex: '#E5E7EB', className: 'bg-border' },
+  { name: 'input', hex: '#E5E7EB', className: 'bg-input' },
+  { name: 'primary', hex: '#2563EB', className: 'bg-primary' },
+  { name: 'primary-soft', hex: '#EFF6FF', className: 'bg-primary-soft' },
+  { name: 'success', hex: '#10B981', className: 'bg-success' },
+  { name: 'success-soft', hex: '#ECFDF5', className: 'bg-success-soft' },
+  { name: 'danger', hex: '#EF4444', className: 'bg-danger' },
+  { name: 'danger-soft', hex: '#FEF2F2', className: 'bg-danger-soft' },
+  { name: 'warning', hex: '#F59E0B', className: 'bg-warning' },
+  { name: 'warning-soft', hex: '#FFFBEB', className: 'bg-warning-soft' },
+  { name: 'neutral-50', hex: '#F9FAFB', className: 'bg-neutral-50' },
+  { name: 'neutral-100', hex: '#F3F4F6', className: 'bg-neutral-100' },
+  { name: 'neutral-200', hex: '#E5E7EB', className: 'bg-neutral-200' },
+  { name: 'neutral-400', hex: '#9CA3AF', className: 'bg-neutral-400' },
+  { name: 'neutral-500', hex: '#6B7280', className: 'bg-neutral-500' },
+  { name: 'neutral-700', hex: '#374151', className: 'bg-neutral-700' },
+  { name: 'neutral-900', hex: '#111827', className: 'bg-neutral-900' },
+];
+
+const TYPOGRAPHY_SCALE: { name: string; px: number; lineHeight: string; className: string }[] = [
+  { name: 'xs', px: 12, lineHeight: '1.4', className: 'text-xs' },
+  { name: 'sm', px: 14, lineHeight: '1.5', className: 'text-sm' },
+  { name: 'base', px: 16, lineHeight: '1.6', className: 'text-base' },
+  { name: 'lg', px: 20, lineHeight: '1.5', className: 'text-lg' },
+  { name: 'xl', px: 24, lineHeight: '1.4', className: 'text-xl' },
+  { name: '2xl', px: 32, lineHeight: '1.3', className: 'text-2xl' },
+];
+
+const RADIUS_SCALE: { name: string; px: number; className: string }[] = [
+  { name: 'sm', px: 6, className: 'rounded-sm' },
+  { name: 'md', px: 10, className: 'rounded-md' },
+  { name: 'lg', px: 16, className: 'rounded-lg' },
+];
+
+const SHADOWS: { name: string; className: string }[] = [
+  { name: 'card', className: 'shadow-card' },
+  { name: 'modal', className: 'shadow-modal' },
+  { name: 'dropdown', className: 'shadow-dropdown' },
+];
+
+const StandardsDemo: React.FC = () => {
+  return (
+    <section id="standards" className="scroll-mt-16" aria-labelledby="standards-title">
+      <h2 id="standards-title" className="text-xl font-semibold text-foreground mb-4">
+        Стандарты вёрстки
+      </h2>
+      <div className="space-y-6">
+        {/* Шкала отступов */}
+        <div>
+          <h3 className="text-sm font-medium text-muted-foreground mb-2">Шкала отступов</h3>
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
+            {SPACING_SCALE.map((item) => (
+              <div key={item.unit} className="flex flex-col gap-1">
+                <div className={`flex items-center justify-center border border-border bg-surface ${item.className}`}>
+                  <div className="h-4 w-4 bg-secondary" aria-hidden="true" />
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-foreground">{item.unit}</span>
+                  <span className="text-muted-foreground">{item.px}px</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Цветовые токены */}
+        <div>
+          <h3 className="text-sm font-medium text-muted-foreground mb-2">Цветовые токены</h3>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            {COLOR_TOKENS.map((token) => (
+              <div key={token.name} className="flex flex-col gap-1">
+                <div className={`h-8 w-full border border-border ${token.className}`} aria-hidden="true" />
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-foreground">{token.name}</span>
+                  <span className="text-muted-foreground">{token.hex}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Шкала типографики */}
+        <div>
+          <h3 className="text-sm font-medium text-muted-foreground mb-2">Шкала типографики</h3>
+          <div className="space-y-2">
+            {TYPOGRAPHY_SCALE.map((item) => (
+              <div key={item.name} className="flex items-baseline justify-between gap-4">
+                <span className={cn(item.className, 'text-foreground')}>Шкала размеров</span>
+                <span className="text-xs text-muted-foreground">
+                  {item.name} · {item.px}px · lh {item.lineHeight}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Радиусы */}
+        <div>
+          <h3 className="text-sm font-medium text-muted-foreground mb-2">Радиусы</h3>
+          <div className="flex flex-wrap gap-3">
+            {RADIUS_SCALE.map((item) => (
+              <div key={item.name} className="flex flex-col gap-1">
+                <div className={`h-12 w-12 border border-border bg-secondary ${item.className}`} aria-hidden="true" />
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-foreground">{item.name}</span>
+                  <span className="text-muted-foreground">{item.px}px</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Тени */}
+        <div>
+          <h3 className="text-sm font-medium text-muted-foreground mb-2">Тени</h3>
+          <div className="grid grid-cols-3 gap-4">
+            {SHADOWS.map((item) => (
+              <div key={item.name} className="flex flex-col gap-1">
+                <div className={`h-12 w-full border border-border bg-surface rounded-md ${item.className}`} aria-hidden="true" />
+                <div className="text-xs text-muted-foreground">{item.name}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Правила и исправления */}
+        <Card title="Правила и исправления">
+          <ul className="space-y-2 text-sm text-foreground">
+            <li>
+              <span className="font-medium">Spacing scale:</span> только единицы 1/2/3/4/5/6/8/10/12 — 4/8/12/16/20/24/32/40/48px
+            </li>
+            <li>
+              <span className="font-medium">Font size:</span> xs 12px / sm 14px / base 16px / lg 20px / xl 24px / 2xl 32px
+            </li>
+            <li>
+              <span className="font-medium">Radii:</span> sm 6px, md 10px, lg 16px
+            </li>
+            <li>
+              <span className="font-medium">Shadows:</span> только card, modal, dropdown
+            </li>
+            <li>
+              <span className="font-medium">Colors:</span> только токены — bg-white → bg-surface, text-neutral-900 → text-foreground, text-neutral-500 → text-muted-foreground, border-neutral-200 → border-border / border-input, bg-neutral-100 → bg-secondary, bg-neutral-50 → bg-surface-hover
+            </li>
+            <li>
+              <span className="font-medium">Контраст:</span> текст не ниже 4.5:1
+            </li>
+            <li>
+              <span className="font-medium">HSL-токены:</span> всегда в обёртке hsl(var(--token))
+            </li>
+          </ul>
+        </Card>
+      </div>
+    </section>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// БЛОК 16: Основной компонент галереи
 // ---------------------------------------------------------------------------
 
 export const ComponentGallery: React.FC = () => {
@@ -628,6 +807,7 @@ export const ComponentGallery: React.FC = () => {
         <SessionTimerDemo />
         <NextStepsChecklistDemo />
         <VoteStepperDemo />
+        <StandardsDemo />
       </main>
 
       {/* Footer */}

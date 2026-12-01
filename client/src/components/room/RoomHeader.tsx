@@ -77,7 +77,7 @@ const StageProgressBar: React.FC<StageProgressBarProps> = ({ currentStage }) => 
             {/* Connector line */}
             {i > 0 && (
               <span
-                className={`w-4 h-0.5 ${
+                className={`w-4 h-1 ${
                   isPast || isCurrent ? colorClass : 'bg-neutral-300'
                 }`}
                 aria-hidden="true"
@@ -115,7 +115,7 @@ const TimerDisplay: React.FC<TimerDisplayProps> = ({ stageDeadline, serverOffset
   const { formatted, isExpired } = useServerTimer(stageDeadline, serverOffset);
 
   return (
-    <div className="flex items-center gap-1 text-sm text-neutral-600" aria-live="polite" aria-atomic="true">
+    <div className="flex items-center gap-1 text-sm text-muted-foreground" aria-live="polite" aria-atomic="true">
       <Clock size={16} aria-hidden="true" />
       <span>{isExpired ? 'Завершено' : formatted}</span>
     </div>
@@ -137,7 +137,7 @@ const OnlineUsersDisplay: React.FC<OnlineUsersDisplayProps> = ({ onlineUserIds, 
   return (
     <div className="flex items-center gap-2">
       <AvatarGroup avatars={avatarItems} max={4} />
-      <span className="text-xs text-neutral-500">{uniqueUserIds.length} онлайн</span>
+      <span className="text-xs text-muted-foreground">{uniqueUserIds.length} онлайн</span>
     </div>
   );
 };
@@ -183,7 +183,7 @@ const StageDropdown: React.FC<StageDropdownProps> = ({ currentStage, onStageChan
 
         {open && (
           <div
-            className="absolute right-0 top-full mt-1 z-20 bg-white rounded-md shadow-dropdown border border-neutral-200 py-1 min-w-[180px]"
+            className="absolute right-0 top-full mt-1 z-20 bg-surface rounded-md shadow-dropdown border border-border py-1 min-w-44"
             role="listbox"
             aria-label="Выбор этапа"
           >
@@ -191,7 +191,7 @@ const StageDropdown: React.FC<StageDropdownProps> = ({ currentStage, onStageChan
               <button
                 key={stage.key}
                 role="option"
-                className="w-full text-left px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-100"
+                className="w-full text-left px-3 py-2 text-sm text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 onClick={() => {
                   setPendingStage(stage.key);
                   setOpen(false);
@@ -252,13 +252,13 @@ const ConfirmStageModal: React.FC<ConfirmStageModalProps> = ({
       onClick={onCancel}
     >
       <div
-        className="bg-white rounded-lg shadow-modal p-6 max-w-sm w-full mx-4"
+        className="bg-surface rounded-lg shadow-modal p-6 max-w-sm w-full mx-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id="modal-title" className="text-lg font-medium text-neutral-900 mb-2">
+        <h2 id="modal-title" className="text-lg font-medium text-foreground mb-2">
           Подтверждение смены этапа
         </h2>
-        <p className="text-sm text-neutral-600 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           Перейти с <strong>{currentLabel}</strong> на <strong>{targetLabel}</strong>?
         </p>
         <div className="flex justify-end gap-2">
@@ -297,7 +297,7 @@ export const RoomHeader: React.FC<RoomHeaderProps> = ({
       // Simple inline toast
       const toast = document.createElement('div');
       toast.className =
-        'fixed bottom-4 right-4 z-50 bg-neutral-800 text-white text-sm px-3 py-2 rounded-md shadow-card';
+        'fixed bottom-4 right-4 z-50 bg-neutral-800 text-primary-foreground text-sm px-3 py-2 rounded-md shadow-card';
       toast.textContent = 'Ссылка скопирована!';
       document.body.appendChild(toast);
       setTimeout(() => toast.remove(), 2000);
@@ -307,13 +307,13 @@ export const RoomHeader: React.FC<RoomHeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-neutral-200" role="banner">
+    <header className="sticky top-0 z-10 bg-surface/95 backdrop-blur border-b border-border" role="banner">
       <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-3">
         {/* Top row: topic + badge */}
         <div className="flex items-center justify-between gap-2 sm:gap-4">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1 sm:mb-2">
-              <h1 className="text-base sm:text-lg font-medium text-neutral-900 truncate">{topic}</h1>
+              <h1 className="text-base sm:text-lg font-medium text-foreground truncate">{topic}</h1>
               {currentStageInfo && (
                 <Badge variant={currentStageInfo.variant}>
                   {currentStageInfo.label}
@@ -327,7 +327,7 @@ export const RoomHeader: React.FC<RoomHeaderProps> = ({
           {!isPersonal && (
             <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
               {isAsync ? (
-                <div className="hidden sm:flex items-center gap-1 text-sm text-neutral-600">
+                <div className="hidden sm:flex items-center gap-1 text-sm text-muted-foreground">
                   <Clock size={16} aria-hidden="true" />
                   <span>ASYNC</span>
                 </div>

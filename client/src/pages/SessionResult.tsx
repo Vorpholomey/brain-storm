@@ -271,12 +271,12 @@ export const SessionResult: React.FC<SessionResultProps> = ({ sessionId }) => {
 
   if (state === 'loading') {
     return (
-      <div className="min-h-screen bg-neutral-50">
+      <div className="min-h-screen bg-surface-hover">
         <div className="max-w-4xl mx-auto px-4 py-8 flex flex-col gap-4">
-          <div className="h-8 w-64 rounded-md bg-neutral-100 animate-pulse" />
-          <div className="h-48 rounded-md bg-neutral-100 animate-pulse" />
-          <div className="h-36 rounded-md bg-neutral-100 animate-pulse" />
-          <div className="h-48 rounded-md bg-neutral-100 animate-pulse" />
+          <div className="h-8 w-72 rounded-md bg-secondary animate-pulse" />
+          <div className="h-48 rounded-md bg-secondary animate-pulse" />
+          <div className="h-32 rounded-md bg-secondary animate-pulse" />
+          <div className="h-48 rounded-md bg-secondary animate-pulse" />
         </div>
       </div>
     );
@@ -284,10 +284,10 @@ export const SessionResult: React.FC<SessionResultProps> = ({ sessionId }) => {
 
   if (state === 'error' || !data) {
     return (
-      <div className="min-h-screen bg-neutral-50 flex items-center justify-center px-4">
+      <div className="min-h-screen bg-surface-hover flex items-center justify-center px-4">
         <Card className="w-full max-w-md">
           <div className="flex flex-col items-center gap-4 py-4">
-            <p className="text-sm text-neutral-600">{error || 'Результат недоступен'}</p>
+            <p className="text-sm text-muted-foreground">{error || 'Результат недоступен'}</p>
             <Button variant="secondary" onClick={() => void loadResult()}>
               <RotateCcw size={14} />
               Повторить
@@ -305,7 +305,7 @@ export const SessionResult: React.FC<SessionResultProps> = ({ sessionId }) => {
   // -----------------------------------------------------------------------
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-surface-hover">
       <div className="max-w-4xl mx-auto px-4 py-8 flex flex-col gap-4">
         {/* ——— Back button ——— */}
         <Button
@@ -321,8 +321,8 @@ export const SessionResult: React.FC<SessionResultProps> = ({ sessionId }) => {
         {/* ——— Header ——— */}
         <header className="flex items-center justify-between gap-2">
           <div>
-            <p className="text-xs text-neutral-500 mb-1">Результат сессии</p>
-            <h1 className="text-xl font-semibold text-neutral-900">{session.topic}</h1>
+            <p className="text-xs text-muted-foreground mb-1">Результат сессии</p>
+            <h1 className="text-xl font-semibold text-foreground">{session.topic}</h1>
           </div>
           <Badge variant="completed">Завершена</Badge>
         </header>
@@ -335,18 +335,18 @@ export const SessionResult: React.FC<SessionResultProps> = ({ sessionId }) => {
                 <Trophy size={20} className="text-success" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <h2 className="text-lg font-semibold text-neutral-900 leading-snug">
+                <h2 className="text-lg font-semibold text-foreground leading-snug">
                   {winner ? winner.title : 'Идея не выбрана'}
                 </h2>
                 {winner && (
-                  <p className="text-xs text-neutral-500 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Автор: {winner.author?.name ?? winner.author?.email ?? 'Аноним'}
                   </p>
                 )}
               </div>
             </div>
             {winner && (
-              <p className="text-sm text-neutral-600 whitespace-pre-line">
+              <p className="text-sm text-muted-foreground whitespace-pre-line">
                 {winner.content}
               </p>
             )}
@@ -371,8 +371,8 @@ export const SessionResult: React.FC<SessionResultProps> = ({ sessionId }) => {
                       htmlFor={`step-${step.id}`}
                       className={`text-sm cursor-pointer ${
                         step.done
-                          ? 'line-through text-neutral-400'
-                          : 'text-neutral-700'
+                          ? 'line-through text-muted-foreground'
+                          : 'text-foreground'
                       }`}
                     >
                       {step.text}
@@ -381,7 +381,7 @@ export const SessionResult: React.FC<SessionResultProps> = ({ sessionId }) => {
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-neutral-500">
+              <p className="text-sm text-muted-foreground">
                 Добавьте первые шаги для реализации выбранной идеи.
               </p>
             )}
@@ -407,21 +407,21 @@ export const SessionResult: React.FC<SessionResultProps> = ({ sessionId }) => {
           <div className="flex flex-col gap-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex items-center gap-2">
-                <Users size={16} className="text-neutral-400" aria-hidden="true" />
-                <span className="text-sm text-neutral-700">
+                <Users size={16} className="text-muted-foreground" aria-hidden="true" />
+                <span className="text-sm text-foreground">
                   Участников: {membersCount}
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <Lightbulb size={16} className="text-neutral-400" aria-hidden="true" />
-                <span className="text-sm text-neutral-700">
+                <Lightbulb size={16} className="text-muted-foreground" aria-hidden="true" />
+                <span className="text-sm text-foreground">
                   Идей: {ideas.length}
                 </span>
               </div>
             </div>
 
             <div>
-              <h3 className="text-sm font-medium text-neutral-800 mb-2">
+              <h3 className="text-sm font-medium text-foreground mb-2">
                 Топ-3 идеи
               </h3>
               {top3.length > 0 ? (
@@ -429,14 +429,14 @@ export const SessionResult: React.FC<SessionResultProps> = ({ sessionId }) => {
                   {top3.map(({ idea, count }, index) => (
                     <li key={idea.id} className="flex flex-col gap-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm text-neutral-700 truncate">
+                        <span className="text-sm text-foreground truncate">
                           {index + 1}. {idea.title}
                         </span>
-                        <span className="text-xs text-neutral-500 flex-shrink-0">
+                        <span className="text-xs text-muted-foreground flex-shrink-0">
                           {count} {count === 1 ? 'голос' : 'голосов'}
                         </span>
                       </div>
-                      <div className="h-2 rounded-sm bg-neutral-100 overflow-hidden">
+                      <div className="h-2 rounded-sm bg-secondary overflow-hidden">
                         <div
                           className="h-full rounded-sm bg-stage-voting"
                           style={{
@@ -452,7 +452,7 @@ export const SessionResult: React.FC<SessionResultProps> = ({ sessionId }) => {
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-neutral-500">Идей нет.</p>
+                <p className="text-sm text-muted-foreground">Идей нет.</p>
               )}
             </div>
           </div>

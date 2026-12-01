@@ -96,6 +96,19 @@ import {
 } from '@/components/ui-kit';
 ```
 
+## Секция «Стандарты вёрстки» (галерея)
+
+Добавлена в `ComponentGallery.tsx` (маршрут `/dev/ui-kit`, dev-only). Визуально демонстрирует:
+
+- **Шкала отступов** — блоки p-1…p-12 (4/8/12/16/20/24/32/40/48px)
+- **Цветовые токены** — свотчи foreground, muted-foreground, surface, secondary, surface-hover, border, input, primary, primary-soft, success, success-soft, danger, danger-soft, warning, warning-soft, neutral-50/100/200/400/500/700/900 с hex-подписями
+- **Шкала типографики** — xs 12px / sm 14px / base 16px / lg 20px / xl 24px / 2xl 32px (с line-height)
+- **Радиусы** — sm 6px, md 10px, lg 16px
+- **Тени** — card, modal, dropdown
+- **Правила и исправления** — сводка ключевых правил (spacing/fontSize scale, radii, shadows, color mapping, контраст ≥4.5:1, hsl(var(--token)))
+
+Секция «чистая» по дизайн-системе: только токены, только spacing scale, без hex-цветов и off-scale значений в классах.
+
 ## Изменения (2025-11-29)
 
 ### Приведение к стандартам UI Kit

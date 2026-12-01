@@ -92,18 +92,18 @@ export const Step3Voting: React.FC<Step3VotingInternalProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-medium text-neutral-900 mb-1">Голосование</h2>
-        <p className="text-sm text-neutral-500">
+        <h2 className="text-lg font-medium text-foreground mb-1">Голосование</h2>
+        <p className="text-sm text-muted-foreground">
           Настройте лимит голосов и количество финалистов
         </p>
       </div>
 
       {/* Лимит голосов */}
       <div>
-        <label className="block text-sm font-medium text-neutral-700 mb-1">
+        <label className="block text-sm font-medium text-foreground mb-1">
           Лимит голосов на участника
         </label>
-        <p className="text-xs text-neutral-500 mb-2">
+        <p className="text-xs text-muted-foreground mb-2">
           Сколько раз каждый участник может проголосовать
         </p>
         <div className="flex flex-wrap gap-2">
@@ -116,8 +116,8 @@ export const Step3Voting: React.FC<Step3VotingInternalProps> = ({
                 onClick={() => handleVoteLimitChange(value)}
                 className={`px-4 py-2 text-sm rounded-md border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                   isSelected
-                    ? 'border-primary bg-primary text-white'
-                    : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300'
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-surface text-foreground hover:border-border'
                 }`}
               >
                 {value} голосов
@@ -129,10 +129,10 @@ export const Step3Voting: React.FC<Step3VotingInternalProps> = ({
 
       {/* Количество финалистов */}
       <div>
-        <label className="block text-sm font-medium text-neutral-700 mb-1">
+        <label className="block text-sm font-medium text-foreground mb-1">
           Количество финалистов
         </label>
-        <p className="text-xs text-neutral-500 mb-2">
+        <p className="text-xs text-muted-foreground mb-2">
           Сколько идей пройдут в финал после первого голосования
         </p>
         <div className="flex flex-wrap gap-2">
@@ -145,8 +145,8 @@ export const Step3Voting: React.FC<Step3VotingInternalProps> = ({
                 onClick={() => handleFinalistsChange(value)}
                 className={`px-4 py-2 text-sm rounded-md border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                   isSelected
-                    ? 'border-primary bg-primary text-white'
-                    : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300'
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-surface text-foreground hover:border-border'
                 }`}
               >
                 {value} {value === 2 ? 'идеи' : value < 5 ? 'идеи' : 'идей'}
@@ -158,26 +158,26 @@ export const Step3Voting: React.FC<Step3VotingInternalProps> = ({
 
       {/* Предпросмотр сценария */}
       <div>
-        <h3 className="text-sm font-medium text-neutral-700 mb-3">Сценарий сессии</h3>
+        <h3 className="text-sm font-medium text-foreground mb-3">Сценарий сессии</h3>
         <div className="space-y-2">
           {scenario.map((step, index) => (
             <div
               key={index}
-              className="flex items-start gap-3 p-3 rounded-md bg-neutral-50 border border-neutral-200"
+              className="flex items-start gap-3 p-3 rounded-md bg-surface-hover border border-border"
             >
               <div className={`w-1 self-stretch rounded-full ${step.color}`} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-neutral-800">
+                  <span className="text-sm font-medium text-foreground">
                     {step.stage}
                   </span>
                   {step.duration && (
-                    <span className="text-xs text-neutral-500 whitespace-nowrap">
+                    <span className="text-xs text-muted-foreground whitespace-nowrap">
                       {step.duration}
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-neutral-500 mt-0.5">{step.description}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{step.description}</p>
               </div>
             </div>
           ))}
