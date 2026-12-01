@@ -4,8 +4,11 @@ import { useServerTimer } from '@/hooks/useServerTimer';
 import { useAuth } from '@/context/AuthContext';
 import { useOptimisticMutation } from '@/hooks/useOptimisticMutation';
 import type {
+  Comment,
+  Idea,
   SessionStage,
   SessionMember,
+  Vote,
   VoteUpdatedPayload,
   VoteRejectedPayload,
 } from '@/types';
@@ -70,7 +73,7 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
       const votes = idea.votes ?? [];
       votesMap[idea.id] = {
         count: votes.length,
-        userIds: votes.map((v) => v.userId),
+        userIds: votes.map((v: Vote) => v.userId),
       };
     }
     setIdeaVotes(votesMap);
@@ -101,7 +104,7 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
     const commentsMap: Record<string, CommentItem[]> = {};
     for (const idea of sessionState.ideas) {
       if (idea.comments && idea.comments.length > 0) {
-        commentsMap[idea.id] = idea.comments.map((c) => ({
+        commentsMap[idea.id] = idea.comments.map((c: Comment) => ({
           id: c.id,
           text: c.text,
           createdAt: c.createdAt,
@@ -357,7 +360,7 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
 
   // Leaders data (top ideas by votes) — после ideas
   const leaderIdeas: LeaderIdea[] = useMemo(() => {
-    return ideas.map((idea) => ({
+    return ideas.map((idea: Idea) => ({
       id: idea.id,
       title: idea.title,
       votesCount: ideaVotes[idea.id]?.count ?? 0,

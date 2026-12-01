@@ -5,21 +5,24 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Копируем файлы зависимостей
-COPY package.json package-lock.json ./
+# Копируем файлы зависимостей клиента
+COPY client/package.json client/package-lock.json ./
 
 # Устанавливаем все зависимости
 RUN npm ci
 
-# Копируем конфигурационные файлы и исходный код
-COPY index.html ./
-COPY vite.config.ts ./
-COPY tsconfig.json ./
-COPY tsconfig.node.json ./
-COPY tailwind.config.js ./
-COPY postcss.config.js ./
-COPY components.json ./
-COPY src/ ./src/
+# Копируем shared types (необходимы для TypeScript)
+COPY shared/ ../shared/
+
+# Копируем конфигурационные файлы и исходный код клиента
+COPY client/index.html ./
+COPY client/vite.config.ts ./
+COPY client/tsconfig.json ./
+COPY client/tsconfig.node.json ./
+COPY client/tailwind.config.js ./
+COPY client/postcss.config.js ./
+COPY client/components.json ./
+COPY client/src/ ./src/
 
 # Собираем проект (tsc --noEmit + vite build)
 RUN npm run build
@@ -33,7 +36,7 @@ FROM nginx:alpine AS production
 RUN rm /etc/nginx/conf.d/default.conf
 
 # Копируем кастомный конфиг Nginx
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY client/nginx.conf /etc/nginx/conf.d/default.conf
 
 # Копируем собранные статические файлы из этапа builder
 # Vite по умолчанию выводит в dist/

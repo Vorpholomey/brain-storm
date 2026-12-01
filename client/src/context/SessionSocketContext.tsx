@@ -7,6 +7,7 @@ import React, {
   useState,
 } from 'react';
 import type {
+  Idea,
   SessionStage,
   SessionStatePayload,
   OnlineUsersPayload,
@@ -204,10 +205,10 @@ export const SessionSocketProvider: React.FC<SessionSocketProviderProps> = ({
         case 'idea_created': {
           const p = msg.payload as IdeaCreatedPayload;
           // Обновляем ideas в sessionState с проверкой на дубликаты
-          setSessionState((prev) => {
+          setSessionState((prev: SessionStatePayload | null) => {
             if (!prev) return prev;
             // Проверяем, существует ли уже идея с таким ID
-            const existingIndex = prev.ideas.findIndex((i) => i.id === p.idea.id);
+            const existingIndex = prev.ideas.findIndex((i: Idea) => i.id === p.idea.id);
             if (existingIndex !== -1) {
               // Идея уже есть — заменяем вместо дублирования
               const updatedIdeas = [...prev.ideas];
