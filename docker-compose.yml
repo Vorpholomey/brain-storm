@@ -1,3 +1,10 @@
+# ============================================
+# Brain Storm — Docker Compose (Production)
+# ============================================
+# Используйте файл .env (скопируйте из .env.example) для настройки переменных.
+# Запустите: docker compose up -d
+# ============================================
+
 services:
   # ============================================
   # PostgreSQL Database
@@ -7,15 +14,15 @@ services:
     container_name: brain-storm-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: brain_storm
-      POSTGRES_USER: brain_storm_user
-      POSTGRES_PASSWORD: brain_storm_password
+      POSTGRES_DB: "${POSTGRES_DB:-brain_storm}"
+      POSTGRES_USER: "${POSTGRES_USER:-brain_storm_user}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-brain_storm_password}"
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT_HOST:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U brain_storm_user -d brain_storm"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-brain_storm_user} -d ${POSTGRES_DB:-brain_storm}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -30,16 +37,15 @@ services:
     container_name: brain-storm-server
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "${SERVER_PORT:-3000}:${SERVER_PORT:-3000}"
     environment:
-      DATABASE_URL: "postgresql://brain_storm_user:brain_storm_password@db:5432/brain_storm"
-      REDIS_URL: "redis://redis:6379"
-      JWT_ACCESS_SECRET: "${JWT_ACCESS_SECRET:-change-me-access}"
-      JWT_REFRESH_SECRET: "${JWT_REFRESH_SECRET:-change-me-refresh}"
-      JWT_ACCESS_EXPIRES_IN: "15m"
-      JWT_REFRESH_EXPIRES_IN: "7d"
-      PORT: "3000"
-      NODE_ENV: "production"
+      NODE_ENV: "${NODE_ENV:-production}"
+      PORT: "${SERVER_PORT:-3000}"
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-brain_storm_user}:${POSTGRES_PASSWORD:-brain_storm_password}@db:5432/${POSTGRES_DB:-brain_storm}"
+      JWT_ACCESS_SECRET: "${JWT_ACCESS_SECRET}"
+      JWT_REFRESH_SECRET: "${JWT_REFRESH_SECRET}"
+      JWT_ACCESS_EXPIRES_IN: "${JWT_ACCESS_EXPIRES_IN:-15m}"
+      JWT_REFRESH_EXPIRES_IN: "${JWT_REFRESH_EXPIRES_IN:-7d}"
       LLAMA_BASE_URL: "${LLAMA_BASE_URL:-}"
       LLAMA_API_KEY: "${LLAMA_API_KEY:-}"
       LLAMA_MODEL: "${LLAMA_MODEL:-}"
@@ -47,7 +53,7 @@ services:
       db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:${SERVER_PORT:-3000}/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -63,7 +69,7 @@ services:
     container_name: brain-storm-client
     restart: unless-stopped
     ports:
-      - "80:80"
+      - "${CLIENT_PORT:-80}:80"
     depends_on:
       - server
     healthcheck:
