@@ -29,6 +29,39 @@
 - `focus-visible: ring-2 ring-primary` на всех интерактивных элементах
 - Контраст текста ≥ 4.5:1
 
+## Аудит вёрстки по дизайн-системе
+
+Выполнен полный аудит всех страниц приложения на соответствие стандартам дизайн-системы (`.roo/rules-design-system/rules-disigner.md`) и применены все найденные исправления.
+
+### Охват
+
+Проверены все страницы: Landing, Auth, Dashboard, SessionRoom, SessionResult, CreateSessionWizard (все шаги wizard) и компоненты `client/src/components/room/`, `client/src/components/sessions/`.
+
+### Категории нарушений и их исправление
+
+- **Off-scale отступы** — `py-1.5`, `py-0.5`, `mt-0.5`, `gap-1.5`, `h-0.5`, `py-2.5`, `py-16`, `padding 4rem/10rem` приведены к spacing scale (4/8/12/16/20/24/32/40/48 px).
+- **Hex-цвета в CSS-модулях** — в [`LandingPage.module.css`](client/src/pages/LandingPage.module.css:1), [`SessionRoom.module.css`](client/src/pages/SessionRoom.module.css:1), [`AuthPage.module.css`](client/src/pages/AuthPage.module.css:1) hex-цвета заменены на design tokens.
+- **Критический баг с токенами** — в [`design-tokens.css`](client/src/styles/design-tokens.css:1) цветовые токены заданы как HSL-триплеты (напр. `--foreground: 210 40% 7%`), поэтому `var(--token)` без `hsl()` в CSS-модулях отбрасывался браузером как невалидное и цвета не применялись. Исправлено: обёртка `hsl(var(--token))` для всех цветовых токенов в CSS-модулях.
+- **Не-семантические цвета** — `bg-white`, `text-neutral-*`, `border-neutral-*` заменены на токены (`bg-surface`, `text-foreground`, `text-muted-foreground`, `border-border`, `border-input`, `bg-secondary`, `bg-surface-hover`).
+- **Контраст** — `text-neutral-300`/`text-neutral-400` (≈1.5–2.5:1) заменены на `text-muted-foreground` (≥4.5:1).
+- **Off-scale font-size** — `0.6875rem`, `0.7rem`, `0.8125rem`, `1.125rem`, `1.75rem`, `3.5rem` и line-height `1.15` приведены к шкале (12/14/16/20/24/32 px, line-height из токенов).
+- **Радиусы и тени** — `8px`/`12px` → `var(--radius-sm)`/`var(--radius-md)`; `shadow-sm`/`shadow-2xl` → `shadow-card`/`shadow-modal`/`shadow-dropdown`.
+- **Магическая геометрия** — `320px` → `20rem`, `180px` → `min-w-44`, `max-h-[500px]` → `max-h-72`, `min-h-[60px]` → `min-h-16`, `sm:max-h-[90vh]` → `sm:max-h-96`, `top-[64px]` → `top-16`; удалён конфликтующий inline style.
+- **A11y** — добавлен `focus-visible:ring-primary` на интерактивный элемент RoomHeader.
+- **Семантические цвета** — `emerald`/`blue`/`amber`/`green`/`red` заменены на success/primary/warning/danger токены (`bg-success-soft`, `bg-primary-soft`, `bg-warning-soft`, `bg-danger-soft`).
+
+### UI Kit
+
+В [`ComponentGallery.tsx`](client/src/components/ui-kit/ComponentGallery.tsx:1) добавлена секция «Стандарты вёрстки» (`id="standards"`): визуализация spacing scale, цветовых токенов (22 свотча), typography scale, радиусов, теней и сводки правил. Доступна по `/dev/ui-kit` в dev-режиме.
+
+### QA
+
+Проверка через MCP Playwright: Landing, Auth, Dashboard, SessionRoom (в двух стадиях). Скриншоты — в `qa-screenshots/`, отчёт — [`qa-report-design-system.md`](qa-report-design-system.md:1).
+
+### Проверки
+
+`tsc --noEmit` и `npm run build` проходят без ошибок.
+
 ## Стек
 
 - **Node.js 20** + **TypeScript** (strict mode)

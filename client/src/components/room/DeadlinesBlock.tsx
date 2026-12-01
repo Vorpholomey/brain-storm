@@ -59,17 +59,17 @@ const StageRow: React.FC<StageRowProps> = ({ info }) => {
   const statusConfig = {
     completed: {
       label: 'Завершён',
-      className: 'bg-emerald-100 text-emerald-800',
+      className: 'bg-success-soft text-success',
       icon: <CheckCircle2 size={14} />,
     },
     current: {
       label: 'Текущий',
-      className: 'bg-blue-100 text-blue-800',
+      className: 'bg-primary-soft text-primary',
       icon: <Clock size={14} />,
     },
     waiting: {
       label: 'Ожидание',
-      className: 'bg-neutral-100 text-neutral-700',
+      className: 'bg-secondary text-foreground',
       icon: <Hourglass size={14} />,
     },
   };
@@ -79,16 +79,16 @@ const StageRow: React.FC<StageRowProps> = ({ info }) => {
   return (
     <div className="flex items-center gap-3 py-2 sm:py-2">
       {/* Stage number */}
-      <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-neutral-100 text-xs font-medium text-neutral-700">
+      <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-secondary text-xs font-medium text-foreground">
         {info.index + 1}
       </span>
 
       {/* Stage info */}
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-medium text-neutral-800 truncate">
+        <div className="text-sm font-medium text-foreground truncate">
           {info.label}
         </div>
-        <div className="text-xs text-neutral-600">
+        <div className="text-xs text-muted-foreground">
           {formatDeadline(info.deadline)}
         </div>
       </div>
@@ -138,27 +138,27 @@ export const DeadlinesBlock: React.FC<DeadlinesBlockProps> = ({
 
   return (
     <Card className="w-full">
-      <div className="flex items-center gap-2 mb-2 pb-2 border-b border-neutral-100">
-        <Clock size={16} className="text-neutral-500" aria-hidden="true" />
-        <h3 className="text-sm font-medium text-neutral-800">Дедлайны этапов</h3>
+      <div className="flex items-center gap-2 mb-2 pb-2 border-b border-border">
+        <Clock size={16} className="text-muted-foreground" aria-hidden="true" />
+        <h3 className="text-sm font-medium text-foreground">Дедлайны этапов</h3>
       </div>
 
       {/* Overflow warning */}
       {expired && (
         <div
-          className="flex items-start gap-2 mb-3 p-2 bg-amber-50 border border-amber-200 rounded-md"
+          className="flex items-start gap-2 mb-3 p-2 bg-warning-soft border-warning rounded-md"
           role="alert"
           aria-live="assertive"
         >
-          <AlertTriangle size={16} className="text-amber-700 flex-shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-xs text-amber-800">
+          <AlertTriangle size={16} className="text-warning flex-shrink-0 mt-1" aria-hidden="true" />
+          <p className="text-xs text-foreground">
             Вы просрочили этап, но можете оставить поздний голос
           </p>
         </div>
       )}
 
       {/* Stage list */}
-      <div className="divide-y divide-neutral-100" role="list" aria-label="Список этапов и дедлайнов">
+      <div className="divide-y divide-border" role="list" aria-label="Список этапов и дедлайнов">
         {stagesInfo.map((info) => (
           <div role="listitem" key={info.label}>
             <StageRow info={info} />

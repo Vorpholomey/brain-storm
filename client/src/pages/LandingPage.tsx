@@ -73,7 +73,7 @@ export const LandingPage: React.FC = () => {
 
       {/* CTA */}
       <section className={styles.cta}>
-        <p className="text-slate-500 mb-4">Готовы начать?</p>
+        <p className="text-muted-foreground mb-4">Готовы начать?</p>
         <Button size="lg" onClick={handleCreateSession}>
           Создать сессию
         </Button>

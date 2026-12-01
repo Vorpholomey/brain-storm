@@ -155,7 +155,7 @@ export const IdeaEditor: React.FC<IdeaEditorProps> = React.memo(
         <div className="space-y-3" onKeyDown={handleKeyDown}>
           {/* ——— Presence indicator ——— */}
           {presence && (
-            <div className="flex items-center gap-1.5 text-xs text-neutral-500">
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
               <User size={12} aria-hidden="true" />
               <span>{presence.userName} редактирует…</span>
             </div>
@@ -176,7 +176,7 @@ export const IdeaEditor: React.FC<IdeaEditorProps> = React.memo(
           <div className="w-full">
             <label
               htmlFor={`idea-editor-content-${idea.id}`}
-              className="block text-sm font-medium text-neutral-700 mb-1"
+              className="block text-sm font-medium text-foreground mb-1"
             >
               Описание
             </label>
@@ -187,12 +187,12 @@ export const IdeaEditor: React.FC<IdeaEditorProps> = React.memo(
               placeholder="Подробное описание вашей идеи..."
               rows={4}
               aria-invalid={showErrors ? Boolean(contentError) : undefined}
-              className="w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-800 placeholder:text-neutral-400 transition-colors focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 resize-y"
+              className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 resize-y"
             />
             {showErrors && contentError ? (
               <p className="text-sm text-danger mt-1">{contentError}</p>
             ) : (
-              <p className="text-sm text-neutral-500 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 {content.length}/{MAX_CONTENT_LENGTH}
               </p>
             )}
@@ -228,7 +228,7 @@ export const IdeaEditor: React.FC<IdeaEditorProps> = React.memo(
           </div>
 
           {/* ——— Keyboard hint ——— */}
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-muted-foreground">
             Cmd/Ctrl+Enter — сохранить · Esc — отмена
           </p>
         </div>

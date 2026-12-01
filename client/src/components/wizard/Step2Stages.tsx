@@ -61,8 +61,8 @@ export const Step2Stages: React.FC<Step2StagesProps> = ({ mode, data, onChange }
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-medium text-neutral-900 mb-1">Длительность этапов</h2>
-        <p className="text-sm text-neutral-500">
+        <h2 className="text-lg font-medium text-foreground mb-1">Длительность этапов</h2>
+        <p className="text-sm text-muted-foreground">
           {isAsync
             ? 'Укажите дедлайн начала и длительность каждого этапа'
             : 'Укажите длительность каждого этапа сессии'}
@@ -72,10 +72,10 @@ export const Step2Stages: React.FC<Step2StagesProps> = ({ mode, data, onChange }
       {/* Асинхронный режим — дата и время начала */}
       {isAsync && (
         <div className="rounded-md bg-warning-soft p-4 border border-warning space-y-3">
-          <h3 className="text-sm font-medium text-neutral-800">Начало сессии</h3>
+          <h3 className="text-sm font-medium text-foreground">Начало сессии</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="startDate" className="block text-sm font-medium text-neutral-700 mb-1">
+              <label htmlFor="startDate" className="block text-sm font-medium text-foreground mb-1">
                 Дата начала
               </label>
               <input
@@ -83,11 +83,11 @@ export const Step2Stages: React.FC<Step2StagesProps> = ({ mode, data, onChange }
                 type="date"
                 value={data.startDate}
                 onChange={handleStartDateChange}
-                className="w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-800 placeholder:text-neutral-400 transition-colors focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </div>
             <div>
-              <label htmlFor="startTime" className="block text-sm font-medium text-neutral-700 mb-1">
+              <label htmlFor="startTime" className="block text-sm font-medium text-foreground mb-1">
                 Время начала
               </label>
               <input
@@ -95,7 +95,7 @@ export const Step2Stages: React.FC<Step2StagesProps> = ({ mode, data, onChange }
                 type="time"
                 value={data.startTime}
                 onChange={handleStartTimeChange}
-                className="w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-800 placeholder:text-neutral-400 transition-colors focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </div>
           </div>
@@ -108,10 +108,10 @@ export const Step2Stages: React.FC<Step2StagesProps> = ({ mode, data, onChange }
           const { label, hint } = stageDescriptions[key];
           return (
             <div key={key}>
-              <label className="block text-sm font-medium text-neutral-700 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 {label}
               </label>
-              <p className="text-xs text-neutral-500 mb-2">{hint}</p>
+              <p className="text-xs text-muted-foreground mb-2">{hint}</p>
               <div className="flex flex-wrap gap-2">
                 {durationOptions.map((minutes) => {
                   const isSelected = data[key] === minutes;
@@ -120,10 +120,10 @@ export const Step2Stages: React.FC<Step2StagesProps> = ({ mode, data, onChange }
                       key={minutes}
                       type="button"
                       onClick={() => handleDurationChange(key, minutes)}
-                      className={`px-3 py-1.5 text-sm rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                      className={`px-3 py-1 text-sm rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                         isSelected
-                          ? 'border-primary bg-primary text-white'
-                          : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300'
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-surface text-foreground hover:border-border'
                       }`}
                     >
                       {minutes} мин
@@ -137,8 +137,8 @@ export const Step2Stages: React.FC<Step2StagesProps> = ({ mode, data, onChange }
       </div>
 
       {/* Итоговая длительность */}
-      <div className="rounded-md bg-neutral-50 p-3 border border-neutral-200">
-        <p className="text-sm text-neutral-700">
+      <div className="rounded-md bg-surface-hover p-3 border border-border">
+        <p className="text-sm text-foreground">
           <span className="font-medium">Общая длительность:</span>
           {' '}
           {data.discussionMin + data.votingMin + data.refinementMin} мин

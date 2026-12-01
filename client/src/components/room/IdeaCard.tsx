@@ -148,7 +148,7 @@ export const IdeaCard = React.memo<IdeaCardProps>(function IdeaCard({
         <div className="flex items-center justify-between mb-3">
           {/* Votes */}
           <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               <ThumbsUp size={14} className="text-muted-foreground" aria-hidden="true" />
               <span
                 className="text-sm font-medium text-foreground"
@@ -187,7 +187,7 @@ export const IdeaCard = React.memo<IdeaCardProps>(function IdeaCard({
         {/* Vote button (standard modes) / Select button (PERSONAL mode) */}
         {isPersonal ? (
           isSelected ? (
-            <div className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-md bg-success/10 border border-success/30" role="status" aria-label="Идея выбрана">
+            <div className="flex items-center justify-center gap-1 py-2 px-3 rounded-md bg-success/10 border border-success/30" role="status" aria-label="Идея выбрана">
               <Check size={16} className="text-success" aria-hidden="true" />
               <span className="text-sm font-medium text-success">Выбрано</span>
             </div>

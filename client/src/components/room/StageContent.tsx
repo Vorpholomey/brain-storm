@@ -69,7 +69,7 @@ const STAGE_BADGE_MAP: Record<
 };
 
 const editButtonClass =
-  'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-neutral-600 bg-white border border-neutral-200 rounded-sm shadow-card hover:text-neutral-800 hover:border-neutral-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
+  'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-muted-foreground bg-surface border border-border rounded-sm shadow-card hover:text-foreground hover:border-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
 
 // ---------------------------------------------------------------------------
 // Component
@@ -162,12 +162,12 @@ export const StageContent: React.FC<StageContentProps> = React.memo(
             {STAGE_LABEL_MAP[currentStage]}
           </Badge>
           {isFinalVote && (
-            <span className="text-xs text-neutral-500">
+            <span className="text-xs text-muted-foreground">
               1 голос на пользователя
             </span>
           )}
           {presence && (
-            <span className="text-xs text-neutral-500">
+            <span className="text-xs text-muted-foreground">
               {presence.userName} редактирует…
             </span>
           )}
@@ -232,10 +232,10 @@ export const StageContent: React.FC<StageContentProps> = React.memo(
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <h3 className="text-lg font-semibold text-neutral-700 mb-1">
+              <h3 className="text-lg font-semibold text-foreground mb-1">
                 Пока нет финалистов
               </h3>
-              <p className="text-sm text-neutral-500 max-w-xs">
+              <p className="text-sm text-muted-foreground max-w-xs">
                 Финалисты появятся после этапа голосования.
               </p>
             </div>

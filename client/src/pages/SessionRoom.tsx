@@ -300,7 +300,7 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
   function showToast(message: string, type: 'success' | 'error') {
     const toast = document.createElement('div');
     const bgClass = type === 'success' ? 'bg-success' : 'bg-danger';
-    toast.className = `fixed bottom-4 right-4 z-50 ${bgClass} text-white text-sm px-4 py-2 rounded-md shadow-card`;
+    toast.className = `fixed bottom-4 right-4 z-50 ${bgClass} text-primary-foreground text-sm px-4 py-2 rounded-md shadow-card`;
     toast.textContent = message;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 3000);
@@ -391,7 +391,7 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
   // -----------------------------------------------------------------------
 
   return (
-    <div className="min-h-screen bg-neutral-50 flex flex-col overflow-x-hidden">
+    <div className="min-h-screen bg-surface-hover flex flex-col overflow-x-hidden">
       {/* ===== Sticky Header ===== */}
       <RoomHeader
         topic={topic}
@@ -438,7 +438,7 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
         <button
           type="button"
           onClick={() => setSidebarOpen((prev) => !prev)}
-          className="hidden lg:flex fixed right-0 top-1/2 -translate-y-1/2 z-30 items-center gap-1 px-1.5 py-2 bg-white border border-r-0 border-neutral-200 rounded-l-md shadow-sm text-neutral-500 hover:text-neutral-700 transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+          className="hidden lg:flex fixed right-0 top-1/2 -translate-y-1/2 z-30 items-center gap-1 px-1 py-2 bg-surface border border-r-0 border-border rounded-l-md shadow-card text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
           aria-label={sidebarOpen ? 'Скрыть панель' : 'Показать панель'}
           aria-expanded={sidebarOpen}
         >
@@ -447,10 +447,9 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
 
         {/* ===== Right Sidebar (Desktop) ===== */}
         <aside
-          className={`hidden lg:flex flex-col gap-4 w-72 xl:w-80 fixed right-0 top-[64px] bottom-0 z-20 bg-white border-l border-neutral-200 p-4 overflow-y-auto transition-all duration-300 ease-in-out ${
+          className={`hidden lg:flex flex-col gap-4 w-72 xl:w-80 fixed right-0 top-16 bottom-0 z-20 bg-surface border-l border-border p-4 overflow-y-auto transition-all duration-300 ease-in-out ${
             sidebarOpen ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0 pointer-events-none'
           }`}
-          style={{ top: '5rem' }}
           aria-label="Боковая панель"
         >
           {/* Votes Panel (standard modes) / Notes Panel (PERSONAL mode) */}
@@ -490,21 +489,21 @@ export function SessionRoom({ sessionId }: SessionRoomProps): JSX.Element {
       {/* ===== Connection Status — скрыт в PERSONAL режиме ===== */}
       {!isPersonal && (
         <div
-          className="fixed bottom-4 left-4 z-40 flex items-center gap-1.5 text-xs text-neutral-500"
+          className="fixed bottom-4 left-4 z-40 flex items-center gap-1 text-xs text-muted-foreground"
           aria-live="polite"
           aria-atomic="true"
         >
           {isConnected ? (
             <Wifi size={14} className="text-success" aria-hidden="true" />
           ) : (
-            <WifiOff size={14} className="text-neutral-400" aria-hidden="true" />
+            <WifiOff size={14} className="text-muted-foreground" aria-hidden="true" />
           )}
           <span>{isConnected ? 'Подключено' : 'Отключено'}</span>
-          <span className="text-neutral-400" aria-hidden="true">·</span>
+          <span className="text-muted-foreground" aria-hidden="true">·</span>
           <span>{onlineCount} онлайн</span>
           {isExpired && (
             <>
-              <span className="text-neutral-400" aria-hidden="true">·</span>
+              <span className="text-muted-foreground" aria-hidden="true">·</span>
               <span className="text-danger">Этап завершён</span>
             </>
           )}
