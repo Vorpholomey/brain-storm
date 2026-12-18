@@ -1,3 +1,13 @@
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+// Загружаем корневой .env проекта
+// При запуске из server/: process.cwd() = /project/server
+// Корень проекта: path.resolve(process.cwd(), '..')
+const rootEnvPath = path.resolve(process.cwd(), '..', '.env');
+dotenv.config({ path: rootEnvPath });
+
 import Fastify from 'fastify';
 import fastifySwagger from '@fastify/swagger';
 import fastifySwaggerUi from '@fastify/swagger-ui';
@@ -111,7 +121,7 @@ async function bootstrap() {
   // WebSocket
   await registerWebSocket(fastify);
 
-  const port = Number(process.env.PORT) ?? 3000;
+  const port = Number(process.env.SERVER_PORT) ?? 3000;
 
   try {
     await fastify.listen({ port, host: '0.0.0.0' });

@@ -1,5 +1,5 @@
 server {
-    listen 80;
+    listen ${CLIENT_PORT:-80};
     server_name localhost;
 
     root /usr/share/nginx/html;
@@ -12,7 +12,7 @@ server {
 
     # Прокси API запросов на бэкенд
     location /api/ {
-        proxy_pass http://server:3000/;
+        proxy_pass http://server:${SERVER_PORT:-3000}/;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -24,7 +24,7 @@ server {
 
     # Прокси WebSocket connections
     location /ws/ {
-        proxy_pass http://server:3000/ws/;
+        proxy_pass http://server:${SERVER_PORT:-3000}/ws/;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";

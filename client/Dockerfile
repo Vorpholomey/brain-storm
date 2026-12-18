@@ -35,15 +35,15 @@ FROM nginx:alpine AS production
 # Удаляем дефолтный конфиг Nginx
 RUN rm /etc/nginx/conf.d/default.conf
 
-# Копируем кастомный конфиг Nginx
-COPY client/nginx.conf /etc/nginx/conf.d/default.conf
+# Копируем шаблон конфига Nginx
+COPY client/nginx.conf.template /etc/nginx/templates/default.conf.template
 
 # Копируем собранные статические файлы из этапа builder
 # Vite по умолчанию выводит в dist/
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Экспонируем порт 80
-EXPOSE 80
+# Экспонируем порт
+EXPOSE ${CLIENT_PORT:-80}
 
-# Запускаем Nginx в foreground режиме
-CMD ["nginx", "-g", "daemon off;"]
+# Запускаем Nginx с подстановкой переменных окружения через envsubst
+CMD ["/bin/sh", "-c", "envsubst '${CLIENT_PORT} ${SERVER_PORT}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"]

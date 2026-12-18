@@ -153,21 +153,28 @@ http://localhost:3000/api-docs/json
 
 ### Настройка прокси фронтенда
 
-Фронтенд (Vite) работает на порту 5173 и использует прокси для пересылки API-запросов на бэкенд. В [`vite.config.ts`](client/vite.config.ts) настроена опция `rewrite`, которая удаляет префикс `/api` при пересылке запроса на сервер:
+Фронтенд (Vite) работает на порту 5173 и использует прокси для пересылки API-запросов на бэкенд. Порт бэкенда **не захардкожен** — [`vite.config.ts`](client/vite.config.ts) загружает переменные окружения из корневого `.env` (через `loadEnv`) и использует `SERVER_PORT` для формирования адреса прокси (по умолчанию `3000`):
 
 ```ts
-server: {
-  proxy: {
-    '/api': {
-      target: 'http://localhost:3000',
-      changeOrigin: true,
-      rewrite: (path) => path.replace(/^\/api/, ''),
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, path.resolve(__dirname, '..'), '');
+  const serverTarget = `http://localhost:${env.SERVER_PORT || '3000'}`;
+  // ...
+  server: {
+    proxy: {
+      '/api': {
+        target: serverTarget,
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
     },
   },
-},
+});
 ```
 
-Таким образом, запрос с клиента `POST /api/auth/login` превращается в `POST /auth/login` на бэкенде.
+Опция `rewrite` удаляет префикс `/api` при пересылке запроса на сервер. Таким образом, запрос с клиента `POST /api/auth/login` превращается в `POST /auth/login` на бэкенде.
+
+При изменении `SERVER_PORT` в `.env` достаточно перезапустить Vite dev-сервер — конфиг прокси подхватит новое значение автоматически.
 
 ## API Endpoints
 
@@ -447,6 +454,8 @@ Body: { targetStage?: string }  // опционально, по умолчани
 
 ## Переменные окружения
 
+**Важно:** Все переменные окружения должны быть определены в корневом `.env` файле проекта. Файл `server/.env` не используется.
+
 | Переменная               | Описание                                  | Пример                              |
 |--------------------------|-------------------------------------------|-------------------------------------|
 | `DATABASE_URL`           | Строка подключения к PostgreSQL           | `postgresql://user:pass@localhost:5432/brain_storm` |
@@ -455,13 +464,26 @@ Body: { targetStage?: string }  // опционально, по умолчани
 | `JWT_REFRESH_SECRET`     | Секрет для подписи refresh-токена         | `change-me-refresh`                 |
 | `JWT_ACCESS_EXPIRES_IN`  | Срок действия access-токена               | `15m`                               |
 | `JWT_REFRESH_EXPIRES_IN` | Срок действия refresh-токена              | `7d`                                |
-| `PORT`                   | Порт сервера                              | `3000`                              |
+| `SERVER_PORT`            | Порт сервера (бэкенд)                     | `3000`                              |
+| `CLIENT_PORT`            | Порт клиента (фронтенд/Nginx)             | `80`                                |
 | `NODE_ENV`               | Окружение (development / production)      | `development`                       |
+| `POSTGRES_DB`            | Имя базы данных PostgreSQL                | `brain_storm`                       |
+| `POSTGRES_USER`          | Пользователь PostgreSQL                   | `postgres`                          |
+| `POSTGRES_PASSWORD`      | Пароль PostgreSQL                         | `postgres`                          |
+| `POSTGRES_PORT_HOST`     | Порт PostgreSQL на хост-машине            | `5432`                              |
 | `LLAMA_BASE_URL`         | URL OpenAI-совместимого API (Qwen)        | `http://localhost:8080/v1`          |
 | `LLAMA_API_KEY`          | API ключ для LLM                          | `your-api-key`                      |
 | `LLAMA_MODEL`            | Название модели (по умолчанию `qwen`)     | `qwen`                              |
 
 > **Примечание:** Также поддерживаются переменные с префиксом `OPENAI_` (`OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`).
+
+### Настройка для Docker
+
+При использовании Docker все переменные автоматически подставляются в:
+- [`docker-compose.yml`](docker-compose.yml:1) — для контейнеров
+- [`client/nginx.conf.template`](client/nginx.conf.template:1) — для Nginx (через envsubst)
+
+Файл [`client/nginx.conf.template`](client/nginx.conf.template:1) содержит шаблон с переменными `${CLIENT_PORT}` и `${SERVER_PORT}`, которые заменяются при запуске контейнера.
 
 ## Миграция БД
 
