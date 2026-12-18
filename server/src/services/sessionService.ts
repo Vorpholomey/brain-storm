@@ -1,6 +1,6 @@
-import prisma from '@/db/client';
-import { AppError } from '@/middleware/errorHandler';
-import { createLogger } from '@/lib/logger';
+import prisma from '../db/client.js';
+import { AppError } from '../middleware/errorHandler.js';
+import { createLogger } from '../lib/logger.js';
 
 const logger = createLogger({ module: 'sessionService' });
 

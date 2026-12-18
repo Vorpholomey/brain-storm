@@ -1,8 +1,8 @@
 import { WebSocket } from 'ws';
-import prisma from '@/db/client';
-import { createLogger } from '@/lib/logger';
-import { joinRoom, leaveRoom, getOnlineUsers, broadcastToRoom } from './rooms';
-import { castVote } from '@/services/votingService';
+import prisma from '../db/client.js';
+import { createLogger } from '../lib/logger.js';
+import { joinRoom, leaveRoom, getOnlineUsers, broadcastToRoom } from './rooms.js';
+import { castVote } from '../services/votingService.js';
 
 const logger = createLogger({ module: 'ws:handlers' });
 

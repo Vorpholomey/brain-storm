@@ -1,5 +1,5 @@
 import { FastifyInstance, FastifyError, FastifyRequest } from 'fastify';
-import { createLogger } from '@/lib/logger';
+import { createLogger } from '../lib/logger.js';
 
 const logger = createLogger({ module: 'errorHandler' });
 

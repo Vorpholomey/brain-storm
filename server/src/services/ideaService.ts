@@ -1,7 +1,7 @@
-import prisma from '@/db/client';
-import { AppError } from '@/middleware/errorHandler';
-import { createLogger } from '@/lib/logger';
-import { structureIdeaFromChat } from '@/lib/llm';
+import prisma from '../db/client.js';
+import { AppError } from '../middleware/errorHandler.js';
+import { createLogger } from '../lib/logger.js';
+import { structureIdeaFromChat } from '../lib/llm.js';
 
 const logger = createLogger({ module: 'ideaService' });
 

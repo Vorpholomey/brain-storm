@@ -1,11 +1,11 @@
 import { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import prisma from '@/db/client';
-import { hashPassword, comparePassword } from '@/lib/password';
-import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from '@/lib/jwt';
-import { validate } from '@/middleware/validate';
-import { authMiddleware } from '@/middleware/auth';
-import { createLogger } from '@/lib/logger';
+import prisma from '../db/client.js';
+import { hashPassword, comparePassword } from '../lib/password.js';
+import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from '../lib/jwt.js';
+import { validate } from '../middleware/validate.js';
+import { authMiddleware } from '../middleware/auth.js';
+import { createLogger } from '../lib/logger.js';
 
 const logger = createLogger({ module: 'auth' });
 

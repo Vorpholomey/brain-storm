@@ -1,5 +1,5 @@
 import { WebSocket } from 'ws';
-import { createLogger } from '@/lib/logger';
+import { createLogger } from '../lib/logger.js';
 
 const logger = createLogger({ module: 'ws:rooms' });
 

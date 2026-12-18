@@ -1,7 +1,7 @@
-import prisma from '@/db/client';
-import { AppError } from '@/middleware/errorHandler';
-import { createLogger } from '@/lib/logger';
-import { broadcastToRoom } from '@/ws/rooms';
+import prisma from '../db/client.js';
+import { AppError } from '../middleware/errorHandler.js';
+import { createLogger } from '../lib/logger.js';
+import { broadcastToRoom } from '../ws/rooms.js';
 
 const logger = createLogger({ module: 'stageMachine' });
 

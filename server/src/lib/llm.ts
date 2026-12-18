@@ -1,5 +1,5 @@
-import { createLogger } from '@/lib/logger';
-import { AppError } from '@/middleware/errorHandler';
+import { createLogger } from './logger.js';
+import { AppError } from '../middleware/errorHandler.js';
 
 const logger = createLogger({ module: 'llm' });
 

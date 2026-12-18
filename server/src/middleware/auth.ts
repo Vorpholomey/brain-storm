@@ -1,6 +1,6 @@
 import { FastifyInstance, FastifyRequest } from 'fastify';
-import { verifyAccessToken } from '@/lib/jwt';
-import { createLogger } from '@/lib/logger';
+import { verifyAccessToken } from '../lib/jwt.js';
+import { createLogger } from '../lib/logger.js';
 
 const logger = createLogger({ module: 'auth-middleware' });
 

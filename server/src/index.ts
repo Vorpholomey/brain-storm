@@ -3,13 +3,13 @@ import fastifySwagger from '@fastify/swagger';
 import fastifySwaggerUi from '@fastify/swagger-ui';
 import fastifyCookie from '@fastify/cookie';
 import fastifyCors from '@fastify/cors';
-import { registerErrorHandler } from '@/middleware/errorHandler';
-import { registerAuthRoutes } from '@/routes/auth';
-import { registerSessionRoutes } from '@/routes/sessions';
-import { registerIdeaRoutes } from '@/routes/ideas';
-import { registerWebSocket } from '@/ws/socket';
-import { checkAndAdvanceExpiredStages } from '@/services/stageMachine';
-import { createLogger } from '@/lib/logger';
+import { registerErrorHandler } from './middleware/errorHandler.js';
+import { registerAuthRoutes } from './routes/auth.js';
+import { registerSessionRoutes } from './routes/sessions.js';
+import { registerIdeaRoutes } from './routes/ideas.js';
+import { registerWebSocket } from './ws/socket.js';
+import { checkAndAdvanceExpiredStages } from './services/stageMachine.js';
+import { createLogger } from './lib/logger.js';
 
 const logger = createLogger({ module: 'server' });
 

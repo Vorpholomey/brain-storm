@@ -1,8 +1,8 @@
 import { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { authMiddleware } from '@/middleware/auth';
-import { validate } from '@/middleware/validate';
-import { createLogger } from '@/lib/logger';
+import { authMiddleware } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { createLogger } from '../lib/logger.js';
 import {
   createIdea,
   updateIdea,
@@ -11,8 +11,8 @@ import {
   structureFromChat,
   getIdeasForSession,
   getIdeaWithComments,
-} from '@/services/ideaService';
-import { broadcastToRoom } from '@/ws/rooms';
+} from '../services/ideaService.js';
+import { broadcastToRoom } from '../ws/rooms.js';
 
 const logger = createLogger({ module: 'ideas' });
 

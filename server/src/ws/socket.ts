@@ -1,10 +1,10 @@
 import { FastifyInstance } from 'fastify';
 import fastifyWebSocket from '@fastify/websocket';
-import { verifyAccessToken } from '@/lib/jwt';
-import { createLogger } from '@/lib/logger';
-import { SessionSocket, handleJoinSession, handleLeaveSession, handleCreateIdea, handleVote, sendError } from './handlers';
-import { leaveRoom, broadcastToRoom } from './rooms';
-import { advanceStage } from '@/services/stageMachine';
+import { verifyAccessToken } from '../lib/jwt.js';
+import { createLogger } from '../lib/logger.js';
+import { SessionSocket, handleJoinSession, handleLeaveSession, handleCreateIdea, handleVote, sendError } from './handlers.js';
+import { leaveRoom, broadcastToRoom } from './rooms.js';
+import { advanceStage } from '../services/stageMachine.js';
 
 const logger = createLogger({ module: 'ws:socket' });
 
